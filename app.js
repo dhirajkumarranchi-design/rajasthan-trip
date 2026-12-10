@@ -123,22 +123,25 @@
   // ---------- Photos from Wikipedia and Wikimedia Commons ----------
   // Up to 3 photos per place: first the photos used in the Wikipedia article,
   // then the top Commons search results for the place's "photos" query.
-  const PHOTO_KEY = "rt.photos.v1";
+  const PHOTO_KEY = "rt.photos.v2";
   let photoCache = load(PHOTO_KEY, {});
   const pending = {};
   const BAD = /(map|logo|icon|flag|locator|plan|diagram|seal|emblem|coat_of_arms|\.svg|\.gif|\.tif)/i;
   const sized = (url, w) => url.replace(/\/(\d+)px-/, `/${w}px-`);
 
+  // Photos used in the Wikipedia article, lead photo first (Action API, works with CORS via origin=*).
   async function fromArticle(title) {
-    const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/media-list/" + encodeURIComponent(title));
-    if (!r.ok) return [];
-    const j = await r.json();
-    return (j.items || [])
-      .filter((it) => it.type === "image" && it.showInGallery !== false && !BAD.test(it.title || "") && it.srcset && it.srcset.length)
-      .map((it) => {
-        const src = "https:" + it.srcset[it.srcset.length - 1].src;
-        return { thumb: sized(src, 320), full: sized(src, 1000), page: "https://commons.wikimedia.org/wiki/" + encodeURIComponent(it.title) };
-      });
+    const base = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&titles=" + encodeURIComponent(title);
+    const [lead, imgs] = await Promise.all([
+      fetch(base + "&prop=pageimages&piprop=name").then((r) => r.json()).catch(() => null),
+      fetch(base + "&generator=images&gimlimit=40&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1000").then((r) => r.json()).catch(() => null)
+    ]);
+    const leadName = lead && Object.values((lead.query && lead.query.pages) || {}).map((p) => p.pageimage).find(Boolean);
+    const list = Object.values((imgs && imgs.query && imgs.query.pages) || {})
+      .filter((p) => p.imageinfo && /jpeg|png|webp/.test(p.imageinfo[0].mime) && p.imageinfo[0].width >= 500 && !BAD.test(p.title))
+      .map((p) => ({ name: p.title.replace(/^File:/, "").replace(/ /g, "_"), thumb: sized(p.imageinfo[0].thumburl, 320), full: p.imageinfo[0].thumburl, page: p.imageinfo[0].descriptionurl }));
+    if (leadName) list.sort((x, y) => (y.name === leadName) - (x.name === leadName));
+    return list;
   }
   async function fromCommons(q) {
     const u = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10"
