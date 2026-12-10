@@ -12,21 +12,21 @@ window.TRIP = {
   // ---------- Places: the experience content ----------
   places: {
     airport: {
-      name: "Jodhpur Airport", ll: [26.2511, 73.0489], kind: "travel",
+      name: "Jodhpur Airport", photos: "Jodhpur Airport", ll: [26.2511, 73.0489], kind: "travel",
       hook: "Desert air and a first look at the Sun City.",
       story: "Jodhpur's airport shares its runway with an Indian Air Force base. The city is close to the western border, so the army and air force have a big presence here.",
       feel: ["Look out of the window as you land. The fort sits on its hill to the north.", "Take a prepaid cab to Gulab Sagar."],
       moment: "The first view of Mehrangarh from the cab."
     },
     hotel: {
-      name: "Kankariya Heritage", ll: [26.2958, 73.0228], kind: "stay",
+      name: "Kankariya Heritage", photos: "Gulab Sagar Jodhpur", ll: [26.2958, 73.0228], kind: "stay",
       hook: "Your base in the old city, steps from the stepwell.",
       story: "The hotel is in Gulab Sagar, the old-city area around a lake that was made in the 1780s. From the roof you can see the fort.",
       feel: ["Go to the rooftop at sunrise with tea.", "Listen to the temple bells and the morning sounds of the old city."],
       moment: "The fort glowing at night from the rooftop."
     },
     clocktower: {
-      name: "Ghanta Ghar (Clock Tower)", visit: { best: "Evening, when the tower is lit", ticket: "Free", hours: "Market from late morning till late evening", duration: "45 min – 1 h" }, wiki: "Ghanta_Ghar_(Jodhpur)", ll: [26.295122, 73.024044], kind: "street",
+      name: "Ghanta Ghar (Clock Tower)", photos: "Ghanta Ghar Jodhpur clock tower", visit: { best: "Evening, when the tower is lit", ticket: "Free", hours: "Market from late morning till late evening", duration: "45 min – 1 h" }, wiki: "Ghanta_Ghar_(Jodhpur)", ll: [26.295122, 73.024044], kind: "street",
       hook: "The noisy, happy heart of the old city.",
       story: "Maharaja Sardar Singh built the clock tower in 1909–1910. The clock came from England. For many years it was the only reliable clock for the people in the city.",
       why: "The market around it is named after the same Maharaja. It is still the main meeting point of the old city.",
@@ -37,7 +37,7 @@ window.TRIP = {
       buy:[["Lac bangles","Stalls around the Clock Tower","Light and colourful. Cheap gifts for many people."],["Silver jewellery","Lanes around Sardar Market","Check the 925 stamp. Bargain."]]
     },
     sardar: {
-      name: "Sardar Market", visit: { best: "Late morning or early evening", ticket: "Free", hours: "Shops open from late morning till evening", duration: "1–1.5 h" }, ll: [26.2958, 73.0247], kind: "street",
+      name: "Sardar Market", photos: "Sardar Market Jodhpur", visit: { best: "Late morning or early evening", ticket: "Free", hours: "Shops open from late morning till evening", duration: "1–1.5 h" }, ll: [26.2958, 73.0247], kind: "street",
       hook: "Spice sacks, tie-dye and bargaining.",
       story: "The market grew around the clock tower in the early 1900s. It has two big gates and narrow lanes for spices, cloth, silver and shoes.",
       feel: ["Smell the dried red chillies and cumin at the spice stalls.", "Look at bandhani (tie-dye) dupattas and leather mojaris.", "Bargain with a smile. Start at about half the first price."],
@@ -46,7 +46,7 @@ window.TRIP = {
       buy:[["Spices and masala tea","MV Spices (Mohanlal Verhomal), Sardar Market","A famous family spice shop. They seal packets for travel."],["Bandhani and leheriya cloth","Textile shops in Sardar Market and Tripolia Bazaar","Dupattas and sarees in tie-dye. Real bandhani has tiny raised dots."],["Leather mojaris","Shoe shops in the market","Try them on. New mojaris are stiff for a few days."]]
     },
     toorji: {
-      name: "Toorji ka Jhalra", visit: { best: "Late afternoon, for orange light", ticket: "Free", hours: "Open all day", duration: "30–45 min" }, wiki: "Toorji_Ka_Jhalra", ll: [26.29713, 73.02305], kind: "heritage",
+      name: "Toorji ka Jhalra", photos: "Toorji ka Jhalra stepwell Jodhpur", visit: { best: "Late afternoon, for orange light", ticket: "Free", hours: "Open all day", duration: "30–45 min" }, wiki: "Toorji_Ka_Jhalra", ll: [26.29713, 73.02305], kind: "heritage",
       hook: "A stepwell of carved sandstone, hidden in the lanes.",
       story: "A royal queen had this stepwell built in the 1740s. Women came down the steps to get water. Later it filled with rubbish for many years. Around 2010 people cleaned and restored it.",
       why: "Stepwells were how desert cities stored water. This one shows how water, design and daily life came together.",
@@ -57,7 +57,7 @@ window.TRIP = {
       buy:[["Design gifts, block prints, home décor","Small boutiques around the stepwell square","Better quality than the market, fixed prices."]]
     },
     jaswant: {
-      name: "Jaswant Thada", visit: { best: "Afternoon, for glowing marble", ticket: "₹30 (Indian adult). Camera fee extra.", hours: "9 AM – 5 PM", duration: "30–45 min" }, wiki: "Jaswant_Thada", ll: [26.3016, 73.0237], kind: "heritage",
+      name: "Jaswant Thada", photos: "Jaswant Thada Jodhpur", visit: { best: "Afternoon, for glowing marble", ticket: "₹30 (Indian adult). Camera fee extra.", hours: "9 AM – 5 PM", duration: "30–45 min" }, wiki: "Jaswant_Thada", ll: [26.3016, 73.0237], kind: "heritage",
       hook: "White marble that glows in the sun.",
       story: "Maharaja Sardar Singh built this memorial in 1899 for his father, Maharaja Jaswant Singh II. Later rulers of Marwar were also cremated here.",
       why: "People call it the 'Taj Mahal of Marwar'. It is a quiet place between the busy city and the fort.",
@@ -68,7 +68,7 @@ window.TRIP = {
       buy:[["Ravanhatta music CD or a small instrument","From the folk musicians at the memorial","Ask first. A small tip for the music is kind."]]
     },
     rockpark: {
-      name: "Rao Jodha Desert Rock Park", visit: { best: "Late afternoon or early morning", ticket: "₹100. Guided walk extra.", hours: "Winter: 8 AM – 5:30 PM", duration: "1–1.5 h" }, wiki: "Rao_Jodha_Desert_Rock_Park", ll: [26.304611, 73.016853], kind: "nature",
+      name: "Rao Jodha Desert Rock Park", photos: "Rao Jodha Desert Rock Park", visit: { best: "Late afternoon or early morning", ticket: "₹100. Guided walk extra.", hours: "Winter: 8 AM – 5:30 PM", duration: "1–1.5 h" }, wiki: "Rao_Jodha_Desert_Rock_Park", ll: [26.304611, 73.016853], kind: "nature",
       hook: "Volcanic rock, desert plants and the fort above you.",
       story: "In 2006 the Mehrangarh Museum Trust began to bring this rocky land back to life. They removed an invasive shrub and planted native desert plants again.",
       why: "It shows what this landscape looked like before the city grew. The pink rock is rhyolite, a very old volcanic rock.",
@@ -79,7 +79,7 @@ window.TRIP = {
       buy:[["Field guides and postcards","The park visitor centre","Books on desert plants and birds."]]
     },
     fort: {
-      name: "Mehrangarh Fort", visit: { best: "9 AM, at opening, before crowds", ticket: "₹100 (Indian adult). Some 2026 listings say ₹200. Audio guide extra.", hours: "9 AM – 5 PM, all days", duration: "2.5–3 h with the museum" }, wiki: "Mehrangarh", ll: [26.2979, 73.0187], kind: "heritage",
+      name: "Mehrangarh Fort", photos: "Mehrangarh Fort", visit: { best: "9 AM, at opening, before crowds", ticket: "₹100 (Indian adult). Some 2026 listings say ₹200. Audio guide extra.", hours: "9 AM – 5 PM, all days", duration: "2.5–3 h with the museum" }, wiki: "Mehrangarh", ll: [26.2979, 73.0187], kind: "heritage",
       hook: "A fort that grows out of the rock, high above the blue city.",
       story: "Rao Jodha started the fort in 1459 on a rocky hill called the 'mountain of birds'. He founded Jodhpur at the same time. Rathore kings lived here for about 500 years.",
       why: "It is one of the largest forts in India. The museum inside has palanquins, howdahs, weapons and painted rooms.",
@@ -90,7 +90,7 @@ window.TRIP = {
       buy:[["Miniature painting prints, textiles, books","Mehrangarh Museum shop, inside the fort","Good quality and fixed prices. Best souvenir shop in the city."],["Puppets and small crafts","Stalls along the path down from the fort","Bargain gently."]]
     },
     mandore: {
-      name: "Mandore Gardens", visit: { best: "Early afternoon on a weekday", ticket: "Garden free. Museum ₹50.", hours: "Garden 8 AM – 8 PM. Museum 9 AM – 6 PM, closed Fridays.", duration: "1–1.5 h" }, wiki: "Mandore", ll: [26.3518, 73.0337], kind: "heritage",
+      name: "Mandore Gardens", photos: "Mandore Garden Jodhpur", visit: { best: "Early afternoon on a weekday", ticket: "Garden free. Museum ₹50.", hours: "Garden 8 AM – 8 PM. Museum 9 AM – 6 PM, closed Fridays.", duration: "1–1.5 h" }, wiki: "Mandore", ll: [26.3518, 73.0337], kind: "heritage",
       hook: "The old capital, full of red temples and monkeys.",
       story: "Mandore was the capital of Marwar before Jodhpur. Rao Jodha moved the capital to the new fort in 1459 because the hill was safer.",
       why: "The memorials of the rulers here look like temples, not domed chhatris. This style is rare.",
@@ -101,7 +101,7 @@ window.TRIP = {
       buy:[["Little to buy here","—","Save your shopping for the old city."]]
     },
     kaylana: {
-      name: "Kaylana Lake", visit: { best: "The hour before sunset", ticket: "Free. Boating extra.", hours: "Open daylight hours. Boats about 9 AM – 6 PM.", duration: "1 h" }, wiki: "Kaylana_Lake", ll: [26.283, 72.967], kind: "nature",
+      name: "Kaylana Lake", photos: "Kaylana Lake Jodhpur", visit: { best: "The hour before sunset", ticket: "Free. Boating extra.", hours: "Open daylight hours. Boats about 9 AM – 6 PM.", duration: "1 h" }, wiki: "Kaylana_Lake", ll: [26.283, 72.967], kind: "nature",
       hook: "A wide, calm lake and a slow desert sunset.",
       story: "Pratap Singh built this lake in 1872. It is an artificial lake, and it still gives drinking water to the city.",
       why: "It is the best place in Jodhpur to see the sun go down over the hills.",
@@ -112,7 +112,7 @@ window.TRIP = {
       buy:[["Nothing to buy here","—","Just the view."]]
     },
     bluecity: {
-      name: "Blue City (Brahmpuri & Navchokiya)", visit: { best: "Early morning or golden hour", ticket: "Free", hours: "Any time in daylight", duration: "1–1.5 h" }, wiki: "Brahmapuri,_Jodhpur", ll: [26.2965, 73.0170], kind: "street",
+      name: "Blue City (Brahmpuri & Navchokiya)", photos: "Blue City Jodhpur houses", visit: { best: "Early morning or golden hour", ticket: "Free", hours: "Any time in daylight", duration: "1–1.5 h" }, wiki: "Brahmapuri,_Jodhpur", ll: [26.2965, 73.0170], kind: "street",
       hook: "Lanes painted every shade of blue.",
       story: "Many houses below the fort are painted blue. Some people say Brahmin families started it. Others say the blue lime wash keeps the house cool and keeps insects away.",
       why: "These lanes are why Jodhpur is called the Blue City. People still live and work here.",
@@ -123,7 +123,7 @@ window.TRIP = {
       buy:[["Hand-painted postcards and small art","Artists and small shops in the lanes","Buy from the person who made it."]]
     },
     umaid: {
-      name: "Umaid Bhawan Palace", visit: { best: "Morning, at opening", ticket: "Museum ₹30 (Indian adult)", hours: "9 AM – 5 PM", duration: "45 min – 1.5 h" }, wiki: "Umaid_Bhawan_Palace", ll: [26.2810, 73.0470], kind: "heritage",
+      name: "Umaid Bhawan Palace", photos: "Umaid Bhawan Palace", visit: { best: "Morning, at opening", ticket: "Museum ₹30 (Indian adult)", hours: "9 AM – 5 PM", duration: "45 min – 1.5 h" }, wiki: "Umaid_Bhawan_Palace", ll: [26.2810, 73.0470], kind: "heritage",
       hook: "An Art Deco palace built to fight a famine.",
       story: "Maharaja Umaid Singh built this palace from 1929 to 1943. The work gave jobs to thousands of people during a famine.",
       why: "It is one of the largest private homes in the world. The royal family still lives in one part. One part is a hotel, and one part is a museum.",
@@ -134,7 +134,7 @@ window.TRIP = {
       buy:[["Books and postcards","The museum shop","Small, but good for a royal-history book."],["Antique-style furniture and décor","Shops on the roads near the palace","Jodhpur is known for this. They can ship."]]
     },
     lunch: {
-      name: "Gypsy, Sardarpura", ll: [26.2770, 73.0095], kind: "food",
+      name: "Gypsy, Sardarpura", photos: "Rajasthani thali", ll: [26.2770, 73.0095], kind: "food",
       hook: "A full Rajasthani thali. Pace yourself.",
       story: "Gypsy is a well-known family restaurant for the thali, a plate of many small dishes.",
       feel: ["Try dal baati churma, gatte ki sabzi and ker sangri.", "Say yes to refills, but leave space for dessert."],
@@ -143,7 +143,7 @@ window.TRIP = {
       buy:[["Jodhpuri bandhgala coat (made to measure)","Tailors in Sardarpura","Needs 2–3 days. Only if you have time."]]
     },
     snacks: {
-      name: "Janta Sweet Home, Nai Sarak", ll: [26.2925, 73.0270], kind: "food",
+      name: "Janta Sweet Home, Nai Sarak", photos: "Pyaaz kachori", ll: [26.2925, 73.0270], kind: "food",
       hook: "Mawa kachori: Jodhpur's sweet, flaky treat.",
       story: "Jodhpur is famous for two snacks: the spicy mirchi vada and the sweet mawa kachori.",
       feel: ["Buy mawa kachori for the train.", "Eat one mirchi vada hot, right now."],
@@ -152,7 +152,7 @@ window.TRIP = {
       buy:[["Packed namkeen and sweets","Janta Sweet Home or Rawat","Ask for travel packing."]]
     },
     dinner: {
-      name: "Rooftop with fort view", ll: [26.2958, 73.0228], kind: "food",
+      name: "Rooftop with fort view", photos: "Mehrangarh fort night Jodhpur", ll: [26.2958, 73.0228], kind: "food",
       hook: "Dinner under the lit fort.",
       story: "Many old havelis around the Clock Tower have rooftop restaurants. At night the fort is lit above the city.",
       feel: ["Pick a table that faces the fort.", "Try laal maas if you eat meat, or ker sangri if you do not."],
@@ -161,7 +161,7 @@ window.TRIP = {
       buy:[]
     },
     station: {
-      name: "Jodhpur Junction", ll: [26.2836, 73.0221], kind: "travel",
+      name: "Jodhpur Junction", photos: "Jodhpur Junction railway station", ll: [26.2836, 73.0221], kind: "travel",
       hook: "On to the golden city of Jaisalmer.",
       story: "The station building is from the time of the Jodhpur State Railway. The train to Jaisalmer crosses the open Thar desert.",
       feel: ["Get a window seat if you can.", "Watch the land change from scrub to sand dunes."],

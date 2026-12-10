@@ -17,8 +17,7 @@
   let draft = null;                 // a copy of the plan while editing
   let me = load(LS.me, {});
   let done = load(LS.done, {});
-  let wiki = load(LS.wiki, {});
-  let log = load(LS.log, []);
+    let log = load(LS.log, []);
   let editingCity = null;
   let syncState = Sync.enabled() ? "loading" : "local";
   let mapObj = null, sheetMap = null;
@@ -78,40 +77,85 @@
     return out;
   }
 
-  // ---------- Wikipedia images ----------
+  // ---------- Photos from Wikipedia and Wikimedia Commons ----------
+  // Up to 3 photos per place: first the photos used in the Wikipedia article,
+  // then the top Commons search results for the place's "photos" query.
+  const PHOTO_KEY = "rt.photos.v1";
+  let photoCache = load(PHOTO_KEY, {});
   const pending = {};
-  function wikiData(key) {
+  const BAD = /(map|logo|icon|flag|locator|plan|diagram|seal|emblem|coat_of_arms|\.svg|\.gif|\.tif)/i;
+  const sized = (url, w) => url.replace(/\/(\d+)px-/, `/${w}px-`);
+
+  async function fromArticle(title) {
+    const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/media-list/" + encodeURIComponent(title));
+    if (!r.ok) return [];
+    const j = await r.json();
+    return (j.items || [])
+      .filter((it) => it.type === "image" && it.showInGallery !== false && !BAD.test(it.title || "") && it.srcset && it.srcset.length)
+      .map((it) => {
+        const src = "https:" + it.srcset[it.srcset.length - 1].src;
+        return { thumb: sized(src, 320), full: sized(src, 1000), page: "https://commons.wikimedia.org/wiki/" + encodeURIComponent(it.title) };
+      });
+  }
+  async function fromCommons(q) {
+    const u = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10"
+      + "&gsrsearch=" + encodeURIComponent(q + " filetype:bitmap") + "&prop=imageinfo&iiprop=url|mime&iiurlwidth=1000";
+    const r = await fetch(u);
+    if (!r.ok) return [];
+    const j = await r.json();
+    return Object.values((j.query && j.query.pages) || {})
+      .sort((x, y) => x.index - y.index)
+      .filter((p) => p.imageinfo && /jpeg|png|webp/.test(p.imageinfo[0].mime) && !BAD.test(p.title))
+      .map((p) => { const ii = p.imageinfo[0]; return { thumb: sized(ii.thumburl, 320), full: ii.thumburl, page: ii.descriptionurl }; });
+  }
+  function photosFor(key) {
     const pl = P[key];
-    if (!pl || !pl.wiki) return Promise.resolve(null);
-    if (wiki[key]) return Promise.resolve(wiki[key]);
+    if (!pl) return Promise.resolve([]);
+    if (photoCache[key] && photoCache[key].length) return Promise.resolve(photoCache[key]);
     if (pending[key]) return pending[key];
-    pending[key] = fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(pl.wiki))
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (!j) return null;
-        const d = { thumb: j.thumbnail && j.thumbnail.source, image: (j.originalimage && j.originalimage.source) || (j.thumbnail && j.thumbnail.source), url: j.content_urls && j.content_urls.mobile && j.content_urls.mobile.page };
-        wiki[key] = d; save(LS.wiki, wiki); return d;
-      })
-      .catch(() => null);
+    pending[key] = (async () => {
+      let list = [];
+      try { if (pl.wiki) list = await fromArticle(pl.wiki); } catch {}
+      if (list.length < 3 && pl.photos) { try { list = list.concat(await fromCommons(pl.photos)); } catch {} }
+      const seen = new Set();
+      list = list.filter((p) => !seen.has(p.full) && seen.add(p.full)).slice(0, 3);
+      if (list.length) { photoCache[key] = list; save(PHOTO_KEY, photoCache); }
+      return list;
+    })();
     return pending[key];
   }
+
   function hydrateImages(root = document) {
     root.querySelectorAll("[data-img]").forEach((el) => {
+      if (el.dataset.done) return;
+      el.dataset.done = "1";
       const key = el.dataset.img, big = el.dataset.size === "big";
-      wikiData(key).then((d) => {
-        const src = d && (big ? d.image : d.thumb);
-        if (!src) return;
-        const img = new Image();
-        img.alt = ""; img.loading = "lazy"; img.decoding = "async";
-        img.onload = () => { el.classList.add("has-img"); el.prepend(img); };
-        img.src = src;
+      photosFor(key).then((list) => {
+        if (!list.length) return;
+        if (!big) {
+          const img = new Image();
+          img.alt = ""; img.decoding = "async";
+          img.onload = () => { el.classList.add("has-img"); el.prepend(img); };
+          img.src = list[0].thumb;
+          return;
+        }
+        el.classList.add("has-img", "gallery");
+        el.innerHTML = `<div class="slides">${list.map((p, i) =>
+          `<a class="slide" href="${p.page}" target="_blank" rel="noopener" aria-label="Photo ${i + 1} of ${list.length}, opens credits">
+             <img src="${p.full}" alt="" loading="${i ? "lazy" : "eager"}" decoding="async"></a>`).join("")}</div>
+          ${list.length > 1 ? `<div class="dots">${list.map((_, i) => `<span class="${i ? "" : "on"}"></span>`).join("")}</div>` : ""}`;
+        const slides = el.querySelector(".slides");
+        slides.addEventListener("scroll", () => {
+          const i = Math.round(slides.scrollLeft / slides.clientWidth);
+          el.querySelectorAll(".dots span").forEach((d, j) => d.classList.toggle("on", j === i));
+        }, { passive: true });
       });
     });
   }
   function art(key, size = "small") {
     const pl = P[key] || { kind: "street" };
-    return `<div class="art k-${pl.kind}" data-img="${key}" data-size="${size}" aria-hidden="true">
-      <svg viewBox="0 0 60 60"><path d="M10 56V30a20 20 0 0 1 40 0v26" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 56V34a10 10 0 0 1 20 0v22" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+    return `<div class="art k-${pl.kind}" data-img="${key}" data-size="${size}">
+      <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 56V30a20 20 0 0 1 40 0v26" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 56V34a10 10 0 0 1 20 0v22" fill="none" stroke="currentColor" stroke-width="3"/></svg>
     </div>`;
   }
 
@@ -317,7 +361,7 @@
             <a class="primary" href="${dir}" target="_blank" rel="noopener">Directions</a>
             ${pl.wiki ? `<a class="ghost" href="https://en.wikipedia.org/wiki/${encodeURIComponent(pl.wiki)}" target="_blank" rel="noopener">Read more</a>` : ""}
           </div>
-          ${pl.wiki ? `<p class="credit">Photo from Wikipedia. Tap Read more for credits.</p>` : ""}
+          <p class="credit">Photos from Wikimedia Commons. Swipe for more. Tap a photo to see who took it.</p>
         </div>
       </div>`;
     sh.hidden = false;
