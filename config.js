@@ -6,7 +6,7 @@ window.CONFIG = {
 
   // 2. Photo and video upload: paste your Google OAuth Client ID.
   //    It is safe to publish a Client ID. Never publish a client secret.
-  GOOGLE_CLIENT_ID: "PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com",
+  GOOGLE_CLIENT_ID: "786512162218-cckej7m6enjvac44r4pk398vu6s8ripl.apps.googleusercontent.com",
   DRIVE_FOLDER_NAME: "Rajasthan Trip 2026",
 
   // How often phones check for plan changes (seconds).
