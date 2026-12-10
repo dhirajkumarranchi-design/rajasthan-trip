@@ -19,6 +19,8 @@
   let done = load(LS.done, {});
     let log = load(LS.log, []);
   let editingCity = null;
+  let insertAfter = null;
+  let sortable = null;
   let syncState = Sync.enabled() ? "loading" : "local";
   let mapObj = null, sheetMap = null;
   const queue = [];
@@ -26,7 +28,7 @@
   function freshDay(day, base) {
     const picks = {};
     day.stops.forEach((s) => { if (s.times[base]) picks[s.id] = true; });
-    return { base, picks, times: {}, custom: [] };
+    return { base, picks, times: {}, custom: [], durations: {} };
   }
   function freshPlan(base) {
     const days = {};
@@ -46,15 +48,54 @@
   // A stop is in the day if it was picked, or if it belongs to the day's base plan
   // and nobody removed it. New stops added to data.js then show up on every phone.
   function included(st, s) { return !!st.picks[s.id] || (!!s.times[st.base] && !(st.removed || []).includes(s.id)); }
+  // Duration in minutes: what you set, else from the place's "time needed", else 30.
+  function parseDur(txt) {
+    const m = /([\d.]+)\s*(?:[–-]\s*[\d.]+\s*)?(h|min)/.exec(txt || "");
+    if (!m) return null;
+    return m[2] === "h" ? Math.round(parseFloat(m[1]) * 60) : parseInt(m[1], 10);
+  }
+  function durOf(st, s) {
+    const d = (st.durations || {})[s.id];
+    if (d != null) return d;
+    if (s.custom) return s.dur || 30;
+    if (s.mins) return s.mins;
+    if (s.rest || s.fixed) return null;
+    return parseDur(((P[s.place] || {}).visit || {}).duration) || 30;
+  }
+  const hhmm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(((m % 60) + 60) % 60).padStart(2, "0")}`;
+  function setTime(st, id, t) {
+    const c = st.custom.find((x) => x.id === id);
+    if (c) c.time = t; else st.times[id] = t;
+  }
   function stopsFor(day) {
     const st = dayState(day);
     const list = day.stops.filter((s) => included(st, s)).map((s) => ({ ...s, time: st.times[s.id] || s.times[st.base] || s.times.R || s.times.S2 }));
     st.custom.forEach((c) => list.push({ ...c, custom: true, times: {} }));
+    list.forEach((s) => (s.dur = durOf(st, s)));
     return list.sort((a, b) => a.time.localeCompare(b.time));
+  }
+  // Move a stop to a new position. Its time is set to fit between its new neighbours.
+  function moveTo(day, id, newIndex) {
+    const st = dayState(day);
+    const all = stopsFor(day);
+    const item = all.find((x) => x.id === id);
+    if (!item || item.fixed) return;
+    const list = all.filter((x) => x.id !== id);
+    const prev = list[newIndex - 1], next = list[newIndex];
+    let t;
+    if (prev) {
+      t = mins(prev.time) + (prev.dur || 30);
+      if (next && t >= mins(next.time)) t = Math.round((mins(prev.time) + mins(next.time)) / 2);
+    } else if (next) {
+      t = Math.max(0, mins(next.time) - (item.dur || 30));
+    } else return;
+    if (next && t >= mins(next.time)) t = mins(next.time) - 1;
+    if (prev && t <= mins(prev.time)) t = mins(prev.time) + 1;
+    setTime(st, id, hhmm(t));
   }
   function mixLabel(day) {
     const st = dayState(day);
-    const same = (b) => day.stops.every((s) => included(st, s) === !!s.times[b]) && !st.custom.length && !Object.keys(st.times).length;
+    const same = (b) => day.stops.every((s) => included(st, s) === !!s.times[b]) && !st.custom.length && !Object.keys(st.times).length && !Object.keys(st.durations || {}).length;
     return same("R") ? "Relaxed" : same("S2") ? "Scenario 2" : "Our mix";
   }
   const mins = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
@@ -66,7 +107,8 @@
       const w = [];
       if (s.closes && mins(s.time) > mins(s.closes) - 45) w.push(`Closes at ${fmt(s.closes)}. Go earlier.`);
       const n = list[i + 1];
-      if (n && mins(n.time) - mins(s.time) < 20) w.push(`Next stop is only ${mins(n.time) - mins(s.time)} min later.`);
+      if (n && s.dur && mins(s.time) + s.dur > mins(n.time)) w.push(`Runs ${mins(s.time) + s.dur - mins(n.time)} min into the next stop.`);
+      else if (n && !s.dur && mins(n.time) - mins(s.time) < 15) w.push(`Next stop is only ${mins(n.time) - mins(s.time)} min later.`);
       if (SIGHTS.has(s.place)) {
         const other = T.days.find((d) => d.id !== day.id && stopsFor(d).some((x) => x.place === s.place));
         if (other) w.push(`Also planned on ${other.label}.`);
@@ -185,7 +227,8 @@
     if (mapObj) { mapObj.remove(); mapObj = null; }
     const v = $("#view");
     v.className = "view-" + tab;
-    if (tab === "journey") v.innerHTML = renderJourney();
+    if (sortable) { sortable.destroy(); sortable = null; }
+    if (tab === "journey") { v.innerHTML = renderJourney(); attachSort(); }
     if (tab === "map") { v.innerHTML = renderMap(); drawMap(); }
     if (tab === "stay") v.innerHTML = renderStay();
     if (tab === "photos") v.innerHTML = renderPhotos();
@@ -193,6 +236,20 @@
     hydrateImages(v);
   }
 
+  function attachSort() {
+    const ol = document.querySelector(".rope");
+    if (!draft || !ol || !window.Sortable) return;
+    sortable = Sortable.create(ol, {
+      handle: ".grip", filter: ".fixed", animation: 160, ghostClass: "drag-ghost", forceFallback: true, fallbackTolerance: 3,
+      onMove: (e) => !e.related.classList.contains("fixed") || e.willInsertAfter === false,
+      onEnd: (e) => {
+        if (e.oldIndex === e.newIndex) return;
+        const id = e.item.dataset.id;
+        moveTo(T.days[dayIdx], id, e.newIndex);
+        render();
+      }
+    });
+  }
   function syncLine() {
     if (syncState === "local") return `Saved on this phone only. Add a sync link to share it.`;
     if (syncState === "loading") return `Loading the shared plan…`;
@@ -240,17 +297,21 @@
           <button data-base="R" class="${mixLabel(day) === "Relaxed" ? "on" : ""}">Relaxed</button>
           <button data-base="S2" class="${mixLabel(day) === "Scenario 2" ? "on" : ""}">Scenario 2</button>
         </div>
-        <p class="hint">Then add or remove stops. Tap a time to change it.</p>
+        <p class="hint">Drag a stop by its handle, or use the arrows, to move it. Change the start time and how long you stay. Tap "Add a stop after this" to put your own stop anywhere.</p>
       </section>` : ""}
 
       <ol class="rope">
         ${list.map((s) => {
           const pl = P[s.place] || {};
           const isDone = done[day.id + ":" + s.id];
-          return `<li class="stop ${s.rest ? "rest" : ""} ${s.fixed ? "fixed" : ""} ${isDone ? "done" : ""}">
+          return `<li class="stop ${s.rest ? "rest" : ""} ${s.fixed ? "fixed" : ""} ${isDone ? "done" : ""}" data-id="${esc(s.id)}">
             <span class="bead" aria-hidden="true"></span>
-            ${ed ? `<input class="time" type="time" value="${s.time}" data-time="${esc(s.id)}" aria-label="Time for ${esc(s.name)}" ${s.fixed ? "disabled" : ""}>`
-                 : `<span class="time">${fmt(s.time)}</span>`}
+            ${ed ? `<div class="edit-top">
+                ${s.fixed ? "" : `<button class="grip" aria-label="Drag to move ${esc(s.name)}" title="Drag to move">⠿</button>`}
+                <input class="time" type="time" value="${s.time}" data-time="${esc(s.id)}" aria-label="Start time for ${esc(s.name)}" ${s.fixed ? "disabled" : ""}>
+                ${s.fixed || s.rest ? "" : durSelect(s)}
+              </div>`
+                 : `<span class="time">${fmt(s.time)}${s.dur ? ` to ${fmt(hhmm(mins(s.time) + s.dur))}` : ""}</span>`}
             <button class="card" data-open="${esc(s.place)}" data-stop="${esc(s.id)}" ${s.rest || s.custom ? "data-plain" : ""}>
               ${s.rest || s.custom ? "" : art(s.place)}
               <span class="card-body">
@@ -260,7 +321,12 @@
                 ${s.note && !s.rest && !s.custom ? `<span class="card-note">${esc(s.note)}</span>` : ""}
               </span>
             </button>
-            ${ed ? `<div class="edit-row"><span class="tags">${tagHtml(s)}</span>${s.fixed ? "" : `<button class="link" data-remove="${esc(s.id)}">Remove</button>`}</div>` : ""}
+            ${ed ? `<div class="edit-row"><span class="tags">${tagHtml(s)}</span>
+              <span class="edit-btns">
+                ${s.fixed ? "" : `<button class="mini" data-up="${esc(s.id)}" aria-label="Move up">↑</button><button class="mini" data-down="${esc(s.id)}" aria-label="Move down">↓</button>`}
+                ${s.fixed ? "" : `<button class="link" data-remove="${esc(s.id)}">Remove</button>`}
+              </span></div>
+              ${insertAfter === s.id ? insertForm(s) : `<button class="insert" data-insert="${esc(s.id)}">+ Add a stop after this</button>`}` : ""}
             ${warn[s.id] ? `<p class="warn">${warn[s.id].map(esc).join(" ")}</p>` : ""}
           </li>`;
         }).join("")}
@@ -277,10 +343,27 @@
         <form id="customForm">
           <label>Name<input name="name" required maxlength="60" placeholder="Café at Navchokiya"></label>
           <label>Time<input name="time" type="time" required value="16:00"></label>
+          <label>How long<select name="dur">${DUR_OPTS.map((m) => `<option value="${m}" ${m === 30 ? "selected" : ""}>${durLabel(m)}</option>`).join("")}</select></label>
           <label>Note<input name="note" maxlength="100" placeholder="Optional"></label>
           <button type="submit" class="primary">Add stop</button>
         </form></details>`
       : `<div class="actions"><button class="ghost" id="startEdit">Change the plan</button><button class="ghost" id="sharePlan">Send as text</button></div>`}`;
+  }
+  const DUR_OPTS = [15, 30, 45, 60, 75, 90, 120, 150, 180, 240];
+  const durLabel = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`);
+  function durSelect(s) {
+    const opts = DUR_OPTS.includes(s.dur) ? DUR_OPTS : [...DUR_OPTS, s.dur].sort((x, y) => x - y);
+    return `<select class="dur" data-dur="${esc(s.id)}" aria-label="How long at ${esc(s.name)}">${opts.map((m) => `<option value="${m}" ${m === s.dur ? "selected" : ""}>${durLabel(m)}</option>`).join("")}</select>`;
+  }
+  function insertForm(s) {
+    const t = hhmm(mins(s.time) + (s.dur || 30));
+    return `<form class="insert-form" id="insertForm">
+      <label>Name<input name="name" required maxlength="60" placeholder="Chai break, a shop, a viewpoint"></label>
+      <div class="row2"><label>Time<input name="time" type="time" required value="${t}"></label>
+      <label>How long<select name="dur">${DUR_OPTS.map((m) => `<option value="${m}" ${m === 30 ? "selected" : ""}>${durLabel(m)}</option>`).join("")}</select></label></div>
+      <label>Note<input name="note" maxlength="100" placeholder="Optional"></label>
+      <div class="actions"><button class="primary" type="submit">Add stop</button><button class="ghost" type="button" id="cancelInsert">Cancel</button></div>
+    </form>`;
   }
   function tagHtml(s) {
     if (s.custom) return `<span class="tag own">Ours</span>`;
@@ -343,7 +426,16 @@
           </dl><p class="credit">Prices and hours from 2026 travel listings. Check at the gate.</p>` : ""}
 
           ${pl.feel ? `<h3>Experience it</h3>
-          <ul class="feel">${pl.feel.map((f, i) => `<li><label><input type="checkbox" data-tick="${tickKey(i)}" ${done[tickKey(i)] ? "checked" : ""}><span>${esc(f)}</span></label></li>`).join("")}</ul>` : ""}
+          <ul class="feel">${pl.feel.map((f, i) => `<li><label><input type="checkbox" data-tick="${tickKey(i)}" ${done[tickKey(i)] ? "checked" : ""}><span>${esc(f)}</span></label></li>`).join("")}
+          ${((plan().checks || {})[key] || []).map((f, i) => {
+            const k = "x:" + key + ":c:" + f;
+            return `<li class="own-item"><label><input type="checkbox" data-tick="${esc(k)}" ${done[k] ? "checked" : ""}><span>${esc(f)}</span></label>
+              <button class="mini" data-uncheck="${esc(key)}|${i}" aria-label="Remove ${esc(f)}">✕</button></li>`;
+          }).join("")}</ul>` : ""}
+          <form id="checkForm" class="check-form" data-place="${esc(key)}">
+            <input name="item" maxlength="80" placeholder="Add your own: try the kulfi, photo at the gate…" aria-label="Add to this list">
+            <button class="add" type="submit">Add</button>
+          </form>
 
           ${pl.moment ? `<p class="moment"><span>Best moment</span>${esc(pl.moment)}</p>` : ""}
 
@@ -556,8 +648,15 @@
     if (b.dataset.open && !draft) { if (!("plain" in b.dataset)) openSheet(b.dataset.open); return; }
     if (b.id === "closeSheet") { closeSheet(); return; }
 
+    if (b.dataset.uncheck) {
+      const [key, i] = b.dataset.uncheck.split("|");
+      const next = clone(shared.plan);
+      (next.checks[key] || []).splice(+i, 1);
+      if (await publish(next)) toast("Removed from the list.");
+      openSheet(key); return;
+    }
     if (b.id === "startEdit") { draft = clone(shared.plan); render(); window.scrollTo(0, 0); return; }
-    if (b.id === "discard") { draft = null; render(); toast("Changes discarded."); return; }
+    if (b.id === "discard") { draft = null; insertAfter = null; render(); toast("Changes discarded."); return; }
     if (b.id === "publish") {
       b.disabled = true;
       const ok = await publish(draft);
@@ -569,6 +668,16 @@
     if (draft) {
       const st = dayState(day);
       if (b.dataset.base) { draft.days[day.id] = freshDay(day, b.dataset.base); render(); return; }
+      if (b.dataset.up || b.dataset.down) {
+        const id = b.dataset.up || b.dataset.down;
+        const list = stopsFor(day);
+        const i = list.findIndex((x) => x.id === id);
+        const ni = b.dataset.up ? i - 1 : i + 1;
+        if (ni < 0 || ni >= list.length || list[ni].fixed) return;
+        moveTo(day, id, ni); render(); return;
+      }
+      if (b.dataset.insert) { insertAfter = b.dataset.insert; render(); const f = document.querySelector("#insertForm input"); if (f) f.focus(); return; }
+      if (b.id === "cancelInsert") { insertAfter = null; render(); return; }
       if (b.dataset.add) { st.picks[b.dataset.add] = true; st.removed = (st.removed || []).filter((x) => x !== b.dataset.add); render(); return; }
       if (b.dataset.remove) {
         const id = b.dataset.remove;
@@ -595,10 +704,14 @@
 
   document.addEventListener("change", (e) => {
     const el = e.target;
-    if (el.dataset.time && draft) {
+    if (el.dataset.time && draft && el.value) {
+      setTime(dayState(T.days[dayIdx]), el.dataset.time, el.value);
+      render();
+    }
+    if (el.dataset.dur && draft) {
       const st = dayState(T.days[dayIdx]);
-      st.times[el.dataset.time] = el.value;
-      const c = st.custom.find((x) => x.id === el.dataset.time); if (c) c.time = el.value;
+      const c = st.custom.find((x) => x.id === el.dataset.dur);
+      if (c) c.dur = +el.value; else (st.durations = st.durations || {})[el.dataset.dur] = +el.value;
       render();
     }
     if (el.dataset.tick) { done[el.dataset.tick] = el.checked; save(LS.done, done); }
@@ -611,10 +724,21 @@
   document.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
-    if (f.id === "customForm" && draft) {
+    if ((f.id === "customForm" || f.id === "insertForm") && draft) {
       const d = new FormData(f);
-      dayState(T.days[dayIdx]).custom.push({ id: "c" + Date.now(), name: d.get("name"), time: d.get("time"), note: d.get("note"), place: "custom" });
-      render();
+      dayState(T.days[dayIdx]).custom.push({ id: "c" + Date.now(), name: d.get("name"), time: d.get("time"), dur: +d.get("dur") || 30, note: d.get("note"), place: "custom" });
+      insertAfter = null;
+      render(); toast("Stop added. Publish to share it.");
+    }
+    if (f.id === "checkForm") {
+      const key = f.dataset.place;
+      const text = new FormData(f).get("item").trim();
+      if (!text) return;
+      const next = clone(shared.plan);
+      next.checks = next.checks || {};
+      next.checks[key] = [...(next.checks[key] || []), text].slice(0, 20);
+      if (await publish(next)) { toast("Added to the list for everyone."); }
+      openSheet(key);
     }
     if (f.id === "stayForm") {
       const next = clone(shared.plan);

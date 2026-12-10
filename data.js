@@ -224,33 +224,33 @@ window.TRIP = {
       id: "d1", city: "jodhpur", label: "Thu 10 Dec", date: "2026-12-10",
       mood: "Checked in early. Rest first, then let the old city find you.",
       stops: [
-        { id: "land", place: "airport", name: "Landed, cab to hotel", times: { R: "09:30", S2: "09:30" } },
-        { id: "bags", place: "hotel", name: "Checked in early", note: "Done. The room was ready.", times: { R: "10:15", S2: "10:15" } },
+        { id: "land", mins: 45, place: "airport", name: "Landed, cab to hotel", times: { R: "09:30", S2: "09:30" } },
+        { id: "bags", mins: 15, place: "hotel", name: "Checked in early", note: "Done. The room was ready.", times: { R: "10:15", S2: "10:15" } },
         { id: "rest1", place: "hotel", name: "Freshen up and rest", note: "Short nap after the early flight.", times: { R: "11:15", S2: "11:15" }, rest: true },
-        { id: "bfast1", place: "clocktower", name: "Brunch at the Clock Tower", note: "Makhaniya lassi at Shri Mishrilal. 5 min walk.", times: { R: "12:30", S2: "12:30" } },
+        { id: "bfast1", mins: 45, place: "clocktower", name: "Brunch at the Clock Tower", note: "Makhaniya lassi at Shri Mishrilal. 5 min walk.", times: { R: "12:30", S2: "12:30" } },
         { id: "sardar", place: "sardar", name: "Sardar Market walk", times: { R: "13:15", S2: "13:15" } },
         { id: "toorji-am", place: "toorji", name: "Toorji ka Jhalra stepwell", note: "3 min from hotel.", times: { S2: "14:00" } },
         { id: "rest1b", place: "hotel", name: "Rest at hotel", note: "Skip the afternoon sun.", times: { R: "14:00", S2: "14:30" }, rest: true },
         { id: "jaswant1", place: "jaswant", name: "Jaswant Thada", times: { S2: "15:45" }, closes: "17:00" },
         { id: "rockpark", place: "rockpark", name: "Rao Jodha Desert Rock Park", times: { S2: "16:45" }, closes: "17:30" },
         { id: "toorji-pm", place: "toorji", name: "Toorji stepwell at sunset", times: { R: "16:45" } },
-        { id: "clocknight", place: "clocktower", name: "Clock Tower at night", note: "Try the Omelette Shop.", times: { R: "18:30", S2: "19:00" } },
-        { id: "dinner1", place: "dinner", name: "Rooftop dinner at hotel", times: { R: "20:00", S2: "20:00" } }
+        { id: "clocknight", mins: 60, place: "clocktower", name: "Clock Tower at night", note: "Try the Omelette Shop.", times: { R: "18:30", S2: "19:00" } },
+        { id: "dinner1", mins: 90, place: "dinner", name: "Rooftop dinner at hotel", times: { R: "20:00", S2: "20:00" } }
       ]
     },
     {
       id: "d2", city: "jodhpur", label: "Fri 11 Dec", date: "2026-12-11",
       mood: "The fort day. Climb high, then slow down.",
       stops: [
-        { id: "bfast2", place: "hotel", name: "Breakfast at hotel", times: { R: "08:30", S2: "08:00" } },
+        { id: "bfast2", mins: 45, place: "hotel", name: "Breakfast at hotel", times: { R: "08:30", S2: "08:00" } },
         { id: "fort", place: "fort", name: "Mehrangarh Fort", note: "Take the audio guide.", times: { R: "09:15", S2: "09:00" }, closes: "17:00" },
-        { id: "fortlunch", place: "fort", name: "Lunch inside the fort", note: "Fort café with a view.", times: { R: "12:30", S2: "12:15" } },
+        { id: "fortlunch", mins: 60, place: "fort", name: "Lunch inside the fort", note: "Fort café with a view.", times: { R: "12:30", S2: "12:15" } },
         { id: "jaswant2", place: "jaswant", name: "Jaswant Thada", times: { R: "13:45" }, closes: "17:00" },
         { id: "mandore", place: "mandore", name: "Mandore Gardens", note: "Cab, about 25 min. The museum is closed on Fridays; the garden is open.", times: { S2: "13:30" } },
         { id: "rest2", place: "hotel", name: "Rest at hotel", note: "Skip the afternoon sun.", times: { R: "15:00", S2: "15:00" }, rest: true },
         { id: "kaylana", place: "kaylana", name: "Kaylana Lake sunset", note: "Cab, about 20 min.", times: { S2: "16:45" } },
         { id: "blue-pm", place: "bluecity", name: "Blue City lanes walk", times: { R: "17:30" } },
-        { id: "dinner2", place: "dinner", name: "Dinner with fort view", times: { R: "19:30", S2: "19:30" } }
+        { id: "dinner2", mins: 90, place: "dinner", name: "Dinner with fort view", times: { R: "19:30", S2: "19:30" } }
       ]
     },
     {
@@ -258,10 +258,10 @@ window.TRIP = {
       mood: "One last palace, one big thali, then the desert train.",
       stops: [
         { id: "blue-am", place: "bluecity", name: "Blue City morning walk", note: "Optional.", times: { S2: "07:30" } },
-        { id: "pack", place: "hotel", name: "Breakfast and pack", note: "Check out by 9:45 AM.", times: { R: "08:30", S2: "08:45" } },
+        { id: "pack", mins: 60, place: "hotel", name: "Breakfast and pack", note: "Check out by 9:45 AM.", times: { R: "08:30", S2: "08:45" } },
         { id: "umaid", place: "umaid", name: "Umaid Bhawan Palace Museum", note: "Keep bags in a booked cab.", times: { R: "10:00", S2: "10:00" }, closes: "17:00" },
-        { id: "gypsy", place: "lunch", name: "Thali lunch at Gypsy", times: { R: "12:00", S2: "12:00" } },
-        { id: "snacks", place: "snacks", name: "Snacks for the train", times: { R: "13:30", S2: "13:30" } },
+        { id: "gypsy", mins: 75, place: "lunch", name: "Thali lunch at Gypsy", times: { R: "12:00", S2: "12:00" } },
+        { id: "snacks", mins: 30, place: "snacks", name: "Snacks for the train", times: { R: "13:30", S2: "13:30" } },
         { id: "station", place: "station", name: "Train to Jaisalmer, 2:50 PM", note: "Reach the station by 2:15 PM.", times: { R: "14:15", S2: "14:15" }, fixed: true }
       ]
     }

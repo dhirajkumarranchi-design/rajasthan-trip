@@ -242,3 +242,22 @@ code { background: var(--wash); padding: 1px 5px; border-radius: 4px; }
 .dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.55); }
 .dots span.on { background: #fff; }
 .sheet .art { height: 260px; }
+
+/* Editing: move, time, duration, insert */
+.edit-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.grip { border: 0; background: var(--paper); border-radius: 6px; width: 32px; height: 32px; font-size: 1.1rem; color: var(--indigo); cursor: grab; touch-action: none; }
+.dur { border: 1.5px solid var(--line); border-radius: 6px; background: var(--paper); padding: 4px 6px; font-size: 0.85rem; }
+.edit-btns { display: flex; gap: 8px; align-items: center; }
+.mini { border: 1.5px solid var(--line); background: var(--paper); border-radius: 6px; width: 30px; height: 28px; cursor: pointer; color: var(--indigo); font-weight: 700; }
+.insert { display: block; width: 100%; margin-top: 8px; border: 2px dashed var(--line); background: transparent; border-radius: var(--r-sm); padding: 6px; color: var(--indigo-2); font-weight: 700; cursor: pointer; }
+.insert-form { background: var(--paper); border-radius: var(--r-sm); padding: 4px 12px 12px; margin-top: 8px; border: 2px solid var(--marigold); }
+.insert-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+form select { display: block; width: 100%; margin-top: 3px; padding: 9px 8px; border: 1.5px solid var(--line); border-radius: var(--r-sm); background: var(--paper); font: inherit; }
+.drag-ghost { opacity: 0.4; }
+.sortable-chosen .card { box-shadow: 0 6px 18px rgba(27,34,54,0.25); }
+/* Own checklist items */
+.own-item { display: flex; align-items: flex-start; gap: 8px; }
+.own-item label { flex: 1; }
+.own-item .mini { margin-top: 8px; }
+.check-form { display: flex; gap: 8px; margin-top: 10px; }
+.check-form input { flex: 1; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: var(--r-sm); }
