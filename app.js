@@ -212,6 +212,7 @@
               <span class="card-body">
                 <span class="card-name">${esc(s.name)}</span>
                 <span class="card-hook">${esc(s.custom ? s.note : (s.rest ? s.note : pl.hook))}</span>
+                ${pl.visit && !s.rest && !s.custom ? `<span class="card-visit">${esc(pl.visit.duration)}, ${esc(pl.visit.ticket.split(".")[0])}</span>` : ""}
                 ${s.note && !s.rest && !s.custom ? `<span class="card-note">${esc(s.note)}</span>` : ""}
               </span>
             </button>
@@ -290,6 +291,12 @@
         <div class="sheet-body">
           <h2 id="sheetTitle" class="sheet-title">${esc(pl.name)}</h2>
           <p class="sheet-hook">${esc(pl.hook)}</p>
+          ${pl.visit ? `<dl class="visit">
+            <div><dt>Best time</dt><dd>${esc(pl.visit.best)}</dd></div>
+            <div><dt>Ticket</dt><dd>${esc(pl.visit.ticket)}</dd></div>
+            <div><dt>Open</dt><dd>${esc(pl.visit.hours)}</dd></div>
+            <div><dt>Time needed</dt><dd>${esc(pl.visit.duration)}</dd></div>
+          </dl><p class="credit">Prices and hours from 2026 travel listings. Check at the gate.</p>` : ""}
 
           ${pl.feel ? `<h3>Experience it</h3>
           <ul class="feel">${pl.feel.map((f, i) => `<li><label><input type="checkbox" data-tick="${tickKey(i)}" ${done[tickKey(i)] ? "checked" : ""}><span>${esc(f)}</span></label></li>`).join("")}</ul>` : ""}

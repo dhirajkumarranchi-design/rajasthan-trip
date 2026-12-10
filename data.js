@@ -26,7 +26,7 @@ window.TRIP = {
       moment: "The fort glowing at night from the rooftop."
     },
     clocktower: {
-      name: "Ghanta Ghar (Clock Tower)", wiki: "Ghanta_Ghar_(Jodhpur)", ll: [26.295122, 73.024044], kind: "street",
+      name: "Ghanta Ghar (Clock Tower)", visit: { best: "Evening, when the tower is lit", ticket: "Free", hours: "Market from late morning till late evening", duration: "45 min – 1 h" }, wiki: "Ghanta_Ghar_(Jodhpur)", ll: [26.295122, 73.024044], kind: "street",
       hook: "The noisy, happy heart of the old city.",
       story: "Maharaja Sardar Singh built the clock tower in 1909–1910. The clock came from England. For many years it was the only reliable clock for the people in the city.",
       why: "The market around it is named after the same Maharaja. It is still the main meeting point of the old city.",
@@ -37,7 +37,7 @@ window.TRIP = {
       buy:[["Lac bangles","Stalls around the Clock Tower","Light and colourful. Cheap gifts for many people."],["Silver jewellery","Lanes around Sardar Market","Check the 925 stamp. Bargain."]]
     },
     sardar: {
-      name: "Sardar Market", ll: [26.2958, 73.0247], kind: "street",
+      name: "Sardar Market", visit: { best: "Late morning or early evening", ticket: "Free", hours: "Shops open from late morning till evening", duration: "1–1.5 h" }, ll: [26.2958, 73.0247], kind: "street",
       hook: "Spice sacks, tie-dye and bargaining.",
       story: "The market grew around the clock tower in the early 1900s. It has two big gates and narrow lanes for spices, cloth, silver and shoes.",
       feel: ["Smell the dried red chillies and cumin at the spice stalls.", "Look at bandhani (tie-dye) dupattas and leather mojaris.", "Bargain with a smile. Start at about half the first price."],
@@ -46,7 +46,7 @@ window.TRIP = {
       buy:[["Spices and masala tea","MV Spices (Mohanlal Verhomal), Sardar Market","A famous family spice shop. They seal packets for travel."],["Bandhani and leheriya cloth","Textile shops in Sardar Market and Tripolia Bazaar","Dupattas and sarees in tie-dye. Real bandhani has tiny raised dots."],["Leather mojaris","Shoe shops in the market","Try them on. New mojaris are stiff for a few days."]]
     },
     toorji: {
-      name: "Toorji ka Jhalra", wiki: "Toorji_Ka_Jhalra", ll: [26.29713, 73.02305], kind: "heritage",
+      name: "Toorji ka Jhalra", visit: { best: "Late afternoon, for orange light", ticket: "Free", hours: "Open all day", duration: "30–45 min" }, wiki: "Toorji_Ka_Jhalra", ll: [26.29713, 73.02305], kind: "heritage",
       hook: "A stepwell of carved sandstone, hidden in the lanes.",
       story: "A royal queen had this stepwell built in the 1740s. Women came down the steps to get water. Later it filled with rubbish for many years. Around 2010 people cleaned and restored it.",
       why: "Stepwells were how desert cities stored water. This one shows how water, design and daily life came together.",
@@ -57,7 +57,7 @@ window.TRIP = {
       buy:[["Design gifts, block prints, home décor","Small boutiques around the stepwell square","Better quality than the market, fixed prices."]]
     },
     jaswant: {
-      name: "Jaswant Thada", wiki: "Jaswant_Thada", ll: [26.3016, 73.0237], kind: "heritage",
+      name: "Jaswant Thada", visit: { best: "Afternoon, for glowing marble", ticket: "₹30 (Indian adult). Camera fee extra.", hours: "9 AM – 5 PM", duration: "30–45 min" }, wiki: "Jaswant_Thada", ll: [26.3016, 73.0237], kind: "heritage",
       hook: "White marble that glows in the sun.",
       story: "Maharaja Sardar Singh built this memorial in 1899 for his father, Maharaja Jaswant Singh II. Later rulers of Marwar were also cremated here.",
       why: "People call it the 'Taj Mahal of Marwar'. It is a quiet place between the busy city and the fort.",
@@ -68,7 +68,7 @@ window.TRIP = {
       buy:[["Ravanhatta music CD or a small instrument","From the folk musicians at the memorial","Ask first. A small tip for the music is kind."]]
     },
     rockpark: {
-      name: "Rao Jodha Desert Rock Park", wiki: "Rao_Jodha_Desert_Rock_Park", ll: [26.304611, 73.016853], kind: "nature",
+      name: "Rao Jodha Desert Rock Park", visit: { best: "Late afternoon or early morning", ticket: "₹100. Guided walk extra.", hours: "Winter: 8 AM – 5:30 PM", duration: "1–1.5 h" }, wiki: "Rao_Jodha_Desert_Rock_Park", ll: [26.304611, 73.016853], kind: "nature",
       hook: "Volcanic rock, desert plants and the fort above you.",
       story: "In 2006 the Mehrangarh Museum Trust began to bring this rocky land back to life. They removed an invasive shrub and planted native desert plants again.",
       why: "It shows what this landscape looked like before the city grew. The pink rock is rhyolite, a very old volcanic rock.",
@@ -79,7 +79,7 @@ window.TRIP = {
       buy:[["Field guides and postcards","The park visitor centre","Books on desert plants and birds."]]
     },
     fort: {
-      name: "Mehrangarh Fort", wiki: "Mehrangarh", ll: [26.2979, 73.0187], kind: "heritage",
+      name: "Mehrangarh Fort", visit: { best: "9 AM, at opening, before crowds", ticket: "₹100 (Indian adult). Some 2026 listings say ₹200. Audio guide extra.", hours: "9 AM – 5 PM, all days", duration: "2.5–3 h with the museum" }, wiki: "Mehrangarh", ll: [26.2979, 73.0187], kind: "heritage",
       hook: "A fort that grows out of the rock, high above the blue city.",
       story: "Rao Jodha started the fort in 1459 on a rocky hill called the 'mountain of birds'. He founded Jodhpur at the same time. Rathore kings lived here for about 500 years.",
       why: "It is one of the largest forts in India. The museum inside has palanquins, howdahs, weapons and painted rooms.",
@@ -90,7 +90,7 @@ window.TRIP = {
       buy:[["Miniature painting prints, textiles, books","Mehrangarh Museum shop, inside the fort","Good quality and fixed prices. Best souvenir shop in the city."],["Puppets and small crafts","Stalls along the path down from the fort","Bargain gently."]]
     },
     mandore: {
-      name: "Mandore Gardens", wiki: "Mandore", ll: [26.3518, 73.0337], kind: "heritage",
+      name: "Mandore Gardens", visit: { best: "Early afternoon on a weekday", ticket: "Garden free. Museum ₹50.", hours: "Garden 8 AM – 8 PM. Museum 9 AM – 6 PM, closed Fridays.", duration: "1–1.5 h" }, wiki: "Mandore", ll: [26.3518, 73.0337], kind: "heritage",
       hook: "The old capital, full of red temples and monkeys.",
       story: "Mandore was the capital of Marwar before Jodhpur. Rao Jodha moved the capital to the new fort in 1459 because the hill was safer.",
       why: "The memorials of the rulers here look like temples, not domed chhatris. This style is rare.",
@@ -101,7 +101,7 @@ window.TRIP = {
       buy:[["Little to buy here","—","Save your shopping for the old city."]]
     },
     kaylana: {
-      name: "Kaylana Lake", wiki: "Kaylana_Lake", ll: [26.283, 72.967], kind: "nature",
+      name: "Kaylana Lake", visit: { best: "The hour before sunset", ticket: "Free. Boating extra.", hours: "Open daylight hours. Boats about 9 AM – 6 PM.", duration: "1 h" }, wiki: "Kaylana_Lake", ll: [26.283, 72.967], kind: "nature",
       hook: "A wide, calm lake and a slow desert sunset.",
       story: "Pratap Singh built this lake in 1872. It is an artificial lake, and it still gives drinking water to the city.",
       why: "It is the best place in Jodhpur to see the sun go down over the hills.",
@@ -112,7 +112,7 @@ window.TRIP = {
       buy:[["Nothing to buy here","—","Just the view."]]
     },
     bluecity: {
-      name: "Blue City (Brahmpuri & Navchokiya)", wiki: "Brahmapuri,_Jodhpur", ll: [26.2965, 73.0170], kind: "street",
+      name: "Blue City (Brahmpuri & Navchokiya)", visit: { best: "Early morning or golden hour", ticket: "Free", hours: "Any time in daylight", duration: "1–1.5 h" }, wiki: "Brahmapuri,_Jodhpur", ll: [26.2965, 73.0170], kind: "street",
       hook: "Lanes painted every shade of blue.",
       story: "Many houses below the fort are painted blue. Some people say Brahmin families started it. Others say the blue lime wash keeps the house cool and keeps insects away.",
       why: "These lanes are why Jodhpur is called the Blue City. People still live and work here.",
@@ -123,7 +123,7 @@ window.TRIP = {
       buy:[["Hand-painted postcards and small art","Artists and small shops in the lanes","Buy from the person who made it."]]
     },
     umaid: {
-      name: "Umaid Bhawan Palace", wiki: "Umaid_Bhawan_Palace", ll: [26.2810, 73.0470], kind: "heritage",
+      name: "Umaid Bhawan Palace", visit: { best: "Morning, at opening", ticket: "Museum ₹30 (Indian adult)", hours: "9 AM – 5 PM", duration: "45 min – 1.5 h" }, wiki: "Umaid_Bhawan_Palace", ll: [26.2810, 73.0470], kind: "heritage",
       hook: "An Art Deco palace built to fight a famine.",
       story: "Maharaja Umaid Singh built this palace from 1929 to 1943. The work gave jobs to thousands of people during a famine.",
       why: "It is one of the largest private homes in the world. The royal family still lives in one part. One part is a hotel, and one part is a museum.",
@@ -246,7 +246,7 @@ window.TRIP = {
         { id: "fort", place: "fort", name: "Mehrangarh Fort", note: "Take the audio guide.", times: { R: "09:15", S2: "09:00" }, closes: "17:00" },
         { id: "fortlunch", place: "fort", name: "Lunch inside the fort", note: "Fort café with a view.", times: { R: "12:30", S2: "12:15" } },
         { id: "jaswant2", place: "jaswant", name: "Jaswant Thada", times: { R: "13:45" }, closes: "17:00" },
-        { id: "mandore", place: "mandore", name: "Mandore Gardens", note: "Cab, about 25 min.", times: { S2: "13:30" } },
+        { id: "mandore", place: "mandore", name: "Mandore Gardens", note: "Cab, about 25 min. The museum is closed on Fridays; the garden is open.", times: { S2: "13:30" } },
         { id: "rest2", place: "hotel", name: "Rest at hotel", note: "Skip the afternoon sun.", times: { R: "15:00", S2: "15:00" }, rest: true },
         { id: "kaylana", place: "kaylana", name: "Kaylana Lake sunset", note: "Cab, about 20 min.", times: { S2: "16:45" } },
         { id: "blue-pm", place: "bluecity", name: "Blue City lanes walk", times: { R: "17:30" } },
