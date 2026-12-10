@@ -2,7 +2,7 @@
 window.CONFIG = {
   // 1. Shared live plan: paste your Apps Script Web app URL (ends with /exec).
   //    Leave empty and the plan is saved on this phone only.
-  SYNC_URL: "",
+  SYNC_URL: "https://script.google.com/macros/s/AKfycbxediq7hEukp-_byWAXjFAoJAu23Owx8-61KQd9-gzSedEvtXBvSkDvrnn-Fsx9EXCo/exec",
 
   // 2. Photo and video upload: paste your Google OAuth Client ID.
   //    It is safe to publish a Client ID. Never publish a client secret.
