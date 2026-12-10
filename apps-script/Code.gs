@@ -55,7 +55,8 @@ function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Run this once from the editor. Change the PIN first. */
+/** Run this once from the editor. Change CHANGE_ME to your PIN in Apps Script only.
+ *  Do not save your real PIN in GitHub: this repo is public. */
 function setPin() {
-  PropertiesService.getScriptProperties().setProperty("PIN", "2580");
+  PropertiesService.getScriptProperties().setProperty("PIN", "CHANGE_ME");
 }
