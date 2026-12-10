@@ -57,5 +57,5 @@ function json_(o) {
 
 /** Run this once from the editor. Change the PIN first. */
 function setPin() {
-  PropertiesService.getScriptProperties().setProperty("PIN", "1234");
+  PropertiesService.getScriptProperties().setProperty("PIN", "2580");
 }
