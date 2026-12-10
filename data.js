@@ -32,14 +32,18 @@ window.TRIP = {
       why: "The market around it is named after the same Maharaja. It is still the main meeting point of the old city.",
       feel: ["Drink a thick makhaniya lassi at Shri Mishrilal.", "Eat an egg sandwich at the famous Omelette Shop near the gate.", "Stand under the tower when the lights come on at dusk."],
       moment: "After dark, when the tower is lit and the market is busy.",
-      fun: "People still set their watches by this clock."
+      fun: "People still set their watches by this clock.",
+      eat:[["Makhaniya lassi","Shri Mishrilal Hotel, at the Clock Tower gate","Thick, saffron and butter on top. One glass is enough for two."],["Egg sandwich or masala omelette","Omelette Shop, at the Sardar Market gate","A small stall that is famous across India."]],
+      buy:[["Lac bangles","Stalls around the Clock Tower","Light and colourful. Cheap gifts for many people."],["Silver jewellery","Lanes around Sardar Market","Check the 925 stamp. Bargain."]]
     },
     sardar: {
       name: "Sardar Market", ll: [26.2958, 73.0247], kind: "street",
       hook: "Spice sacks, tie-dye and bargaining.",
       story: "The market grew around the clock tower in the early 1900s. It has two big gates and narrow lanes for spices, cloth, silver and shoes.",
       feel: ["Smell the dried red chillies and cumin at the spice stalls.", "Look at bandhani (tie-dye) dupattas and leather mojaris.", "Bargain with a smile. Start at about half the first price."],
-      moment: "Late morning, when the stalls are open but the crowd is small."
+      moment: "Late morning, when the stalls are open but the crowd is small.",
+      eat:[["Kachori and chai","Stalls inside the market","Eat where you see locals."]],
+      buy:[["Spices and masala tea","MV Spices (Mohanlal Verhomal), Sardar Market","A famous family spice shop. They seal packets for travel."],["Bandhani and leheriya cloth","Textile shops in Sardar Market and Tripolia Bazaar","Dupattas and sarees in tie-dye. Real bandhani has tiny raised dots."],["Leather mojaris","Shoe shops in the market","Try them on. New mojaris are stiff for a few days."]]
     },
     toorji: {
       name: "Toorji ka Jhalra", wiki: "Toorji_Ka_Jhalra", ll: [26.29713, 73.02305], kind: "heritage",
@@ -48,7 +52,9 @@ window.TRIP = {
       why: "Stepwells were how desert cities stored water. This one shows how water, design and daily life came together.",
       feel: ["Sit on the steps and look down at the zig-zag pattern.", "Find the carved elephants and small shrines in the walls.", "Watch local boys jump into the water from the steps."],
       moment: "Late afternoon, when the sandstone turns deep orange.",
-      fun: "Your hotel is only about 3 minutes' walk from here."
+      fun: "Your hotel is only about 3 minutes' walk from here.",
+      eat:[["Coffee, juice, light meals","Stepwell Café, next to the stepwell","Sit on the terrace and look down at the steps."]],
+      buy:[["Design gifts, block prints, home décor","Small boutiques around the stepwell square","Better quality than the market, fixed prices."]]
     },
     jaswant: {
       name: "Jaswant Thada", wiki: "Jaswant_Thada", ll: [26.3016, 73.0237], kind: "heritage",
@@ -57,7 +63,9 @@ window.TRIP = {
       why: "People call it the 'Taj Mahal of Marwar'. It is a quiet place between the busy city and the fort.",
       feel: ["Hold your hand behind a marble panel. Some sheets are so thin that light comes through.", "Listen for the ravanhatta, a folk string instrument often played here.", "Look across the small lake to see the fort."],
       moment: "Mid-afternoon sun on the marble.",
-      fun: "On a sunny day the marble walls look warm and see-through."
+      fun: "On a sunny day the marble walls look warm and see-through.",
+      eat:[["Water and a snack only","Small stalls near the gate","There is no real café. Eat at the fort before or after."]],
+      buy:[["Ravanhatta music CD or a small instrument","From the folk musicians at the memorial","Ask first. A small tip for the music is kind."]]
     },
     rockpark: {
       name: "Rao Jodha Desert Rock Park", wiki: "Rao_Jodha_Desert_Rock_Park", ll: [26.304611, 73.016853], kind: "nature",
@@ -66,7 +74,9 @@ window.TRIP = {
       why: "It shows what this landscape looked like before the city grew. The pink rock is rhyolite, a very old volcanic rock.",
       feel: ["Walk the short trail over the pink rock.", "Look up at the fort walls rising from the cliffs.", "Look for desert birds in the thorny bushes."],
       moment: "The last hour of light, when the rock and the fort turn red.",
-      fun: "The park closes at about 5:30 PM in winter."
+      fun: "The park closes at about 5:30 PM in winter.",
+      eat:[["Carry water","No café inside the park","The fort café is close by."]],
+      buy:[["Field guides and postcards","The park visitor centre","Books on desert plants and birds."]]
     },
     fort: {
       name: "Mehrangarh Fort", wiki: "Mehrangarh", ll: [26.2979, 73.0187], kind: "heritage",
@@ -75,7 +85,9 @@ window.TRIP = {
       why: "It is one of the largest forts in India. The museum inside has palanquins, howdahs, weapons and painted rooms.",
       feel: ["Walk up through the gates. Find the cannonball marks on the walls.", "Look for the small handprints of royal women near Loha Pol.", "See the mirror work in Sheesh Mahal and the gold ceilings in Phool Mahal.", "Look down from the ramparts at the blue houses."],
       moment: "The view from the ramparts near the Chamunda temple.",
-      fun: "Scenes of a Batman film were shot here."
+      fun: "Scenes of a Batman film were shot here.",
+      eat:[["Light lunch, chai, snacks","Café Mehran, inside the fort","Easy and quick, with seating in the courtyard."],["Rajasthani dinner with a view","Chokelao Mahal terrace, inside the fort (evenings)","Book ahead. Very special at night."]],
+      buy:[["Miniature painting prints, textiles, books","Mehrangarh Museum shop, inside the fort","Good quality and fixed prices. Best souvenir shop in the city."],["Puppets and small crafts","Stalls along the path down from the fort","Bargain gently."]]
     },
     mandore: {
       name: "Mandore Gardens", wiki: "Mandore", ll: [26.3518, 73.0337], kind: "heritage",
@@ -84,7 +96,9 @@ window.TRIP = {
       why: "The memorials of the rulers here look like temples, not domed chhatris. This style is rare.",
       feel: ["Walk between the tall red sandstone memorials.", "See the Hall of Heroes, with large painted figures cut from rock.", "Watch the langur monkeys. Keep food in your bag."],
       moment: "Early afternoon in the quiet back garden.",
-      fun: "Local legend says Mandodari, the wife of Ravana, came from Mandore."
+      fun: "Local legend says Mandodari, the wife of Ravana, came from Mandore.",
+      eat:[["Chai, roasted corn, namkeen","Stalls at the garden gate","Keep food in your bag. The monkeys watch."]],
+      buy:[["Little to buy here","—","Save your shopping for the old city."]]
     },
     kaylana: {
       name: "Kaylana Lake", wiki: "Kaylana_Lake", ll: [26.283, 72.967], kind: "nature",
@@ -93,7 +107,9 @@ window.TRIP = {
       why: "It is the best place in Jodhpur to see the sun go down over the hills.",
       feel: ["Take a short boat ride if the boats run.", "Drink chai at a stall on the bank.", "Look for winter birds on the water."],
       moment: "The 20 minutes before sunset.",
-      fun: "In winter, migratory birds often stop here."
+      fun: "In winter, migratory birds often stop here.",
+      eat:[["Chai and pakoras","Stalls on the lake bank","Best with the sunset."]],
+      buy:[["Nothing to buy here","—","Just the view."]]
     },
     bluecity: {
       name: "Blue City (Brahmpuri & Navchokiya)", wiki: "Brahmapuri,_Jodhpur", ll: [26.2965, 73.0170], kind: "street",
@@ -102,7 +118,9 @@ window.TRIP = {
       why: "These lanes are why Jodhpur is called the Blue City. People still live and work here.",
       feel: ["Walk with no plan. Let the lanes take you.", "Look at the carved doors and small shrines.", "Drink chai at a corner stall and watch the morning start.", "Look up to see the fort above the blue houses."],
       moment: "Early morning or golden hour, when the light is soft.",
-      fun: "Ask before you take a photo of people or their homes."
+      fun: "Ask before you take a photo of people or their homes.",
+      eat:[["Chai and a fresh kachori","Corner stalls in Navchokiya","Morning is the best time."],["Rooftop café with a fort view","Small cafés on haveli roofs in Navchokiya","Good for a long break."]],
+      buy:[["Hand-painted postcards and small art","Artists and small shops in the lanes","Buy from the person who made it."]]
     },
     umaid: {
       name: "Umaid Bhawan Palace", wiki: "Umaid_Bhawan_Palace", ll: [26.2810, 73.0470], kind: "heritage",
@@ -111,28 +129,36 @@ window.TRIP = {
       why: "It is one of the largest private homes in the world. The royal family still lives in one part. One part is a hotel, and one part is a museum.",
       feel: ["See the vintage cars of the royal family.", "Look for the Art Deco clocks and furniture in the museum.", "Look at the palace dome from the lawns."],
       moment: "Late morning, when the sandstone looks golden.",
-      fun: "The palace is built from interlocking stone blocks, with no mortar."
+      fun: "The palace is built from interlocking stone blocks, with no mortar.",
+      eat:[["Fine dining (palace hotel)","Pillars, at the Taj palace hotel","Expensive. Book ahead. Not part of the museum ticket."]],
+      buy:[["Books and postcards","The museum shop","Small, but good for a royal-history book."],["Antique-style furniture and décor","Shops on the roads near the palace","Jodhpur is known for this. They can ship."]]
     },
     lunch: {
       name: "Gypsy, Sardarpura", ll: [26.2770, 73.0095], kind: "food",
       hook: "A full Rajasthani thali. Pace yourself.",
       story: "Gypsy is a well-known family restaurant for the thali, a plate of many small dishes.",
       feel: ["Try dal baati churma, gatte ki sabzi and ker sangri.", "Say yes to refills, but leave space for dessert."],
-      moment: "When the server comes back with more ghee."
+      moment: "When the server comes back with more ghee.",
+      eat:[["Full Rajasthani thali","Gypsy, Sardarpura","Dal baati churma, gatte, ker sangri, and refills."]],
+      buy:[["Jodhpuri bandhgala coat (made to measure)","Tailors in Sardarpura","Needs 2–3 days. Only if you have time."]]
     },
     snacks: {
       name: "Janta Sweet Home, Nai Sarak", ll: [26.2925, 73.0270], kind: "food",
       hook: "Mawa kachori: Jodhpur's sweet, flaky treat.",
       story: "Jodhpur is famous for two snacks: the spicy mirchi vada and the sweet mawa kachori.",
       feel: ["Buy mawa kachori for the train.", "Eat one mirchi vada hot, right now."],
-      moment: "The first bite of a warm kachori."
+      moment: "The first bite of a warm kachori.",
+      eat:[["Mawa kachori and pyaaz kachori","Janta Sweet Home, Nai Sarak","Pyaaz kachori is spicy. Mawa kachori is sweet."],["Mawa kachori","Rawat Mishthan Bhandar, near the station","Very famous. Good stop before the train."],["Mirchi vada","Janta Sweet Home, Nai Sarak","A big chilli in gram flour batter. Eat it hot."]],
+      buy:[["Packed namkeen and sweets","Janta Sweet Home or Rawat","Ask for travel packing."]]
     },
     dinner: {
       name: "Rooftop with fort view", ll: [26.2958, 73.0228], kind: "food",
       hook: "Dinner under the lit fort.",
       story: "Many old havelis around the Clock Tower have rooftop restaurants. At night the fort is lit above the city.",
       feel: ["Pick a table that faces the fort.", "Try laal maas if you eat meat, or ker sangri if you do not."],
-      moment: "When the fort lights come on."
+      moment: "When the fort lights come on.",
+      eat:[["Laal maas (spicy mutton) or ker sangri","Indique, rooftop of Pal Haveli","Fort view. Book a table near the edge."],["Dinner at your hotel roof","Kankariya Heritage rooftop","No walking needed after a long day."]],
+      buy:[]
     },
     station: {
       name: "Jodhpur Junction", ll: [26.2836, 73.0221], kind: "travel",
@@ -161,6 +187,27 @@ window.TRIP = {
       },
       arrival: { mode: "Flight", when: "Thu 10 Dec, 9:30 AM", where: "Jodhpur Airport (JDH), about 20 min to hotel", ref: "" },
       departure: { mode: "Train", when: "Sat 12 Dec, 2:50 PM", where: "Jodhpur Junction → Jaisalmer. Reach station by 2:15 PM.", ref: "" },
+      guide: {
+        eat: [
+          ["Makhaniya lassi", "Shri Mishrilal Hotel, Clock Tower"],
+          ["Mawa kachori", "Janta Sweet Home (Nai Sarak) or Rawat Mishthan Bhandar (near the station)"],
+          ["Pyaaz kachori and mirchi vada", "Janta Sweet Home, Nai Sarak"],
+          ["Egg sandwich", "Omelette Shop, Sardar Market gate"],
+          ["Rajasthani thali", "Gypsy, Sardarpura"],
+          ["Laal maas or ker sangri with a fort view", "Indique, Pal Haveli rooftop"],
+          ["Lunch with a view", "Café Mehran, inside Mehrangarh"]
+        ],
+        shop: [
+          ["Spices and masala tea", "MV Spices, Sardar Market"],
+          ["Bandhani and leheriya textiles", "Sardar Market, Tripolia Bazaar"],
+          ["Leather mojaris", "Sardar Market, Nai Sarak"],
+          ["Lac bangles and silver", "Around the Clock Tower"],
+          ["Museum-quality prints, books, textiles", "Mehrangarh Museum shop"],
+          ["Antique-style furniture and décor", "Shops near Umaid Bhawan"],
+          ["Design gifts and block prints", "Boutiques around Toorji stepwell"]
+        ],
+        tips: ["Bargain in the markets. Start at about half the first price.", "Fixed-price shops (fort shop, boutiques) cost more but the quality is good.", "Ask shops to pack fragile items well for the train."]
+      },
       tips: [
         "Nights in December are cold. Carry a jacket for rooftop dinners.",
         "Jaswant Thada and Umaid Bhawan Museum close at about 5 PM.",

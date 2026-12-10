@@ -214,3 +214,13 @@ code { background: var(--wash); padding: 1px 5px; border-radius: 4px; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Eat and buy lists */
+.picks { list-style: none; padding: 0; margin: 4px 0 0; }
+.picks li { display: flex; flex-direction: column; padding: 9px 0 9px 14px; border-bottom: 1px solid var(--wash); position: relative; }
+.picks li::before { content: ""; position: absolute; left: 0; top: 16px; width: 7px; height: 7px; border-radius: 50%; }
+.picks.eat li::before { background: var(--marigold); }
+.picks.buy li::before { background: var(--stone); }
+.where { font-size: 0.88rem; color: var(--indigo-2); }
+.pnote { font-size: 0.86rem; color: var(--muted); }
+.guide-h { font-family: "Yatra One", serif; font-weight: 400; font-size: 1.2rem; color: var(--stone); margin: 18px 0 2px; }

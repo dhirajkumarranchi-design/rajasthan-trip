@@ -272,6 +272,11 @@
   }
 
   // ---------- place sheet ----------
+  function listBlock(title, cls, rows) {
+    if (!rows || !rows.length) return "";
+    return `<details class="story" open><summary>${title}</summary><ul class="picks ${cls}">${rows.map(([what, where, note]) =>
+      `<li><strong>${esc(what)}</strong>${where && where !== "—" ? `<span class="where">${esc(where)}</span>` : ""}${note ? `<span class="pnote">${esc(note)}</span>` : ""}</li>`).join("")}</ul></details>`;
+  }
   function openSheet(key) {
     const pl = P[key];
     if (!pl) return;
@@ -292,11 +297,13 @@
           ${pl.moment ? `<p class="moment"><span>Best moment</span>${esc(pl.moment)}</p>` : ""}
 
           <details class="story" open>
-            <summary>The story</summary>
+            <summary>History</summary>
             <p>${esc(pl.story)}</p>
-            ${pl.why ? `<p><strong>Why it matters.</strong> ${esc(pl.why)}</p>` : ""}
             ${pl.fun ? `<p class="fun">${esc(pl.fun)}</p>` : ""}
           </details>
+          ${pl.why ? `<details class="story" open><summary>Why it matters</summary><p>${esc(pl.why)}</p></details>` : ""}
+          ${listBlock("Eat here", "eat", pl.eat)}
+          ${listBlock("Buy here", "buy", pl.buy)}
 
           <div id="minimap" aria-label="Map"></div>
           <div class="actions">
@@ -367,7 +374,12 @@
           ${has("stay.bookingRef") ? `<dt>Booking</dt><dd>${esc(val(c, "stay.bookingRef"))}</dd>` : ""}
           ${has("stay.notes") ? `<dt>Nearby</dt><dd>${esc(val(c, "stay.notes"))}</dd>` : ""}
         </dl>
-        ${c.tips ? `<ul class="tips">${c.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}`}
+        ${c.tips ? `<ul class="tips">${c.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+        ${c.guide ? `<h3 class="guide-h">What to eat in ${esc(c.name)}</h3>
+          <ul class="picks eat">${c.guide.eat.map(([w, where]) => `<li><strong>${esc(w)}</strong><span class="where">${esc(where)}</span></li>`).join("")}</ul>
+          <h3 class="guide-h">What to buy in ${esc(c.name)}</h3>
+          <ul class="picks buy">${c.guide.shop.map(([w, where]) => `<li><strong>${esc(w)}</strong><span class="where">${esc(where)}</span></li>`).join("")}</ul>
+          <ul class="tips">${c.guide.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}`}
         <button class="ghost" data-edit="${c.id}">${empty ? "Add details" : "Edit details"}</button>
       </section>`;
     }).join("");
