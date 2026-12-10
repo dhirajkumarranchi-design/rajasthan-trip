@@ -21,6 +21,7 @@
   let editingCity = null;
   let insertAfter = null;
   let sortable = null;
+  let justDragged = 0;
   let syncState = Sync.enabled() ? "loading" : "local";
   let mapObj = null, sheetMap = null;
   const queue = [];
@@ -236,17 +237,33 @@
     hydrateImages(v);
   }
 
+  // Press and hold a stop, then drag it. Works in view mode too:
+  // the first move opens "Change the plan" so you can publish it.
   function attachSort() {
     const ol = document.querySelector(".rope");
-    if (!draft || !ol || !window.Sortable) return;
+    if (!ol || !window.Sortable) return;
     sortable = Sortable.create(ol, {
-      handle: ".grip", filter: ".fixed", animation: 160, ghostClass: "drag-ghost", forceFallback: true, fallbackTolerance: 3,
-      onMove: (e) => !e.related.classList.contains("fixed") || e.willInsertAfter === false,
+      draggable: ".stop:not(.fixed)",
+      filter: "input, select, textarea, .insert, .insert-form, .mini, .link",
+      preventOnFilter: false,
+      forceFallback: true,
+      fallbackTolerance: 4,
+      delay: 220,
+      delayOnTouchOnly: true,
+      touchStartThreshold: 6,
+      animation: 160,
+      ghostClass: "drag-ghost",
+      chosenClass: "drag-chosen",
+      onStart: () => { if (navigator.vibrate) navigator.vibrate(15); },
+      onMove: (e) => !(e.related.classList.contains("fixed") && e.willInsertAfter),
       onEnd: (e) => {
         if (e.oldIndex === e.newIndex) return;
-        const id = e.item.dataset.id;
-        moveTo(T.days[dayIdx], id, e.newIndex);
+        const wasViewing = !draft;
+        if (wasViewing) draft = clone(shared.plan);
+        moveTo(T.days[dayIdx], e.item.dataset.id, e.newIndex);
+        justDragged = Date.now();
         render();
+        if (wasViewing) toast("Stop moved. Tap Publish to everyone to share it.");
       }
     });
   }
@@ -297,7 +314,7 @@
           <button data-base="R" class="${mixLabel(day) === "Relaxed" ? "on" : ""}">Relaxed</button>
           <button data-base="S2" class="${mixLabel(day) === "Scenario 2" ? "on" : ""}">Scenario 2</button>
         </div>
-        <p class="hint">Drag a stop by its handle, or use the arrows, to move it. Change the start time and how long you stay. Tap "Add a stop after this" to put your own stop anywhere.</p>
+        <p class="hint">Press and hold a stop, then drag it up or down. You can also use the arrows. Change the start time and how long you stay. Tap "Add a stop after this" to put your own stop anywhere.</p>
       </section>` : ""}
 
       <ol class="rope">
@@ -645,6 +662,7 @@
 
     if (b.dataset.tab) { tab = b.dataset.tab; editingCity = null; render(); window.scrollTo(0, 0); return; }
     if (b.dataset.day) { dayIdx = +b.dataset.day; render(); return; }
+    if (Date.now() - justDragged < 400) return;
     if (b.dataset.open && !draft) { if (!("plain" in b.dataset)) openSheet(b.dataset.open); return; }
     if (b.id === "closeSheet") { closeSheet(); return; }
 

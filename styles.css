@@ -261,3 +261,6 @@ form select { display: block; width: 100%; margin-top: 3px; padding: 9px 8px; bo
 .own-item .mini { margin-top: 8px; }
 .check-form { display: flex; gap: 8px; margin-top: 10px; }
 .check-form input { flex: 1; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: var(--r-sm); }
+
+.rope .stop:not(.fixed) .card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.drag-chosen .card { box-shadow: 0 8px 22px rgba(27,34,54,0.28); transform: scale(1.02); }
