@@ -175,14 +175,15 @@ window.TRIP = {
   days: [
     {
       id: "d1", city: "jodhpur", label: "Thu 10 Dec", date: "2026-12-10",
-      mood: "Arrive slow. Let the old city find you.",
+      mood: "Checked in early. Rest first, then let the old city find you.",
       stops: [
-        { id: "land", place: "airport", name: "Land, cab to hotel", times: { R: "09:30", S2: "09:30" } },
-        { id: "bags", place: "hotel", name: "Drop bags at hotel", note: "Ask for early check-in.", times: { R: "10:15", S2: "10:15" } },
-        { id: "bfast1", place: "clocktower", name: "Breakfast at the Clock Tower", note: "Makhaniya lassi at Shri Mishrilal.", times: { R: "10:45", S2: "10:45" } },
-        { id: "sardar", place: "sardar", name: "Sardar Market walk", times: { R: "11:30", S2: "11:30" } },
-        { id: "toorji-am", place: "toorji", name: "Toorji ka Jhalra stepwell", times: { S2: "12:30" } },
-        { id: "rest1", place: "hotel", name: "Check in, lunch, rest", note: "Sleep after the early flight.", times: { R: "13:30", S2: "13:30" }, rest: true },
+        { id: "land", place: "airport", name: "Landed, cab to hotel", times: { R: "09:30", S2: "09:30" } },
+        { id: "bags", place: "hotel", name: "Checked in early", note: "Done. The room was ready.", times: { R: "10:15", S2: "10:15" } },
+        { id: "rest1", place: "hotel", name: "Freshen up and rest", note: "Short nap after the early flight.", times: { R: "11:15", S2: "11:15" }, rest: true },
+        { id: "bfast1", place: "clocktower", name: "Brunch at the Clock Tower", note: "Makhaniya lassi at Shri Mishrilal. 5 min walk.", times: { R: "12:30", S2: "12:30" } },
+        { id: "sardar", place: "sardar", name: "Sardar Market walk", times: { R: "13:15", S2: "13:15" } },
+        { id: "toorji-am", place: "toorji", name: "Toorji ka Jhalra stepwell", note: "3 min from hotel.", times: { S2: "14:00" } },
+        { id: "rest1b", place: "hotel", name: "Rest at hotel", note: "Skip the afternoon sun.", times: { R: "14:00", S2: "14:30" }, rest: true },
         { id: "jaswant1", place: "jaswant", name: "Jaswant Thada", times: { S2: "15:45" }, closes: "17:00" },
         { id: "rockpark", place: "rockpark", name: "Rao Jodha Desert Rock Park", times: { S2: "16:45" }, closes: "17:30" },
         { id: "toorji-pm", place: "toorji", name: "Toorji stepwell at sunset", times: { R: "16:45" } },

@@ -44,15 +44,18 @@
   }
 
   // ---------- plan helpers ----------
+  // A stop is in the day if it was picked, or if it belongs to the day's base plan
+  // and nobody removed it. New stops added to data.js then show up on every phone.
+  function included(st, s) { return !!st.picks[s.id] || (!!s.times[st.base] && !(st.removed || []).includes(s.id)); }
   function stopsFor(day) {
     const st = dayState(day);
-    const list = day.stops.filter((s) => st.picks[s.id]).map((s) => ({ ...s, time: st.times[s.id] || s.times[st.base] || s.times.R || s.times.S2 }));
+    const list = day.stops.filter((s) => included(st, s)).map((s) => ({ ...s, time: st.times[s.id] || s.times[st.base] || s.times.R || s.times.S2 }));
     st.custom.forEach((c) => list.push({ ...c, custom: true, times: {} }));
     return list.sort((a, b) => a.time.localeCompare(b.time));
   }
   function mixLabel(day) {
     const st = dayState(day);
-    const same = (b) => day.stops.every((s) => !!st.picks[s.id] === !!s.times[b]) && !st.custom.length && !Object.keys(st.times).length;
+    const same = (b) => day.stops.every((s) => included(st, s) === !!s.times[b]) && !st.custom.length && !Object.keys(st.times).length;
     return same("R") ? "Relaxed" : same("S2") ? "Scenario 2" : "Our mix";
   }
   const mins = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
@@ -174,7 +177,7 @@
     const st = dayState(day);
     const list = stopsFor(day);
     const warn = draft ? warnings(day, list) : {};
-    const unpicked = day.stops.filter((s) => !st.picks[s.id]);
+    const unpicked = day.stops.filter((s) => !included(st, s));
     const ed = !!draft;
 
     return `
@@ -503,10 +506,11 @@
     if (draft) {
       const st = dayState(day);
       if (b.dataset.base) { draft.days[day.id] = freshDay(day, b.dataset.base); render(); return; }
-      if (b.dataset.add) { st.picks[b.dataset.add] = true; render(); return; }
+      if (b.dataset.add) { st.picks[b.dataset.add] = true; st.removed = (st.removed || []).filter((x) => x !== b.dataset.add); render(); return; }
       if (b.dataset.remove) {
         const id = b.dataset.remove;
         delete st.picks[id]; delete st.times[id];
+        st.removed = [...new Set([...(st.removed || []), id])];
         st.custom = st.custom.filter((c) => c.id !== id);
         render(); return;
       }
