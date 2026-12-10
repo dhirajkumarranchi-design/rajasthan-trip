@@ -1,0 +1,14 @@
+// Settings. See README.md for each step.
+window.CONFIG = {
+  // 1. Shared live plan: paste your Apps Script Web app URL (ends with /exec).
+  //    Leave empty and the plan is saved on this phone only.
+  SYNC_URL: "",
+
+  // 2. Photo and video upload: paste your Google OAuth Client ID.
+  //    It is safe to publish a Client ID. Never publish a client secret.
+  GOOGLE_CLIENT_ID: "PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com",
+  DRIVE_FOLDER_NAME: "Rajasthan Trip 2026",
+
+  // How often phones check for plan changes (seconds).
+  SYNC_EVERY: 30
+};

@@ -1,0 +1,571 @@
+(function () {
+  const T = window.TRIP;
+  const P = T.places;
+  const LS = { plan: "rt.plan.v2", me: "rt.me", done: "rt.done", wiki: "rt.wiki", log: "rt.uploads" };
+  const SIGHTS = new Set(["jaswant", "toorji", "bluecity", "rockpark", "mandore", "kaylana", "umaid"]);
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  // ---------- state ----------
+  let tab = "journey";
+  let dayIdx = todayIdx();
+  let shared = load(LS.plan, null) || { plan: freshPlan("R"), version: 0, updatedAt: null, updatedBy: null };
+  let draft = null;                 // a copy of the plan while editing
+  let me = load(LS.me, {});
+  let done = load(LS.done, {});
+  let wiki = load(LS.wiki, {});
+  let log = load(LS.log, []);
+  let editingCity = null;
+  let syncState = Sync.enabled() ? "loading" : "local";
+  let mapObj = null, sheetMap = null;
+  const queue = [];
+
+  function freshDay(day, base) {
+    const picks = {};
+    day.stops.forEach((s) => { if (s.times[base]) picks[s.id] = true; });
+    return { base, picks, times: {}, custom: [] };
+  }
+  function freshPlan(base) {
+    const days = {};
+    T.days.forEach((d) => (days[d.id] = freshDay(d, base)));
+    return { days, stay: {} };
+  }
+  const plan = () => (draft || shared.plan);
+  const dayState = (d) => { const p = plan(); if (!p.days[d.id]) p.days[d.id] = freshDay(d, "R"); return p.days[d.id]; };
+
+  function todayIdx() {
+    const iso = new Date().toLocaleDateString("en-CA");
+    const i = T.days.findIndex((d) => d.date === iso);
+    return i < 0 ? 0 : i;
+  }
+
+  // ---------- plan helpers ----------
+  function stopsFor(day) {
+    const st = dayState(day);
+    const list = day.stops.filter((s) => st.picks[s.id]).map((s) => ({ ...s, time: st.times[s.id] || s.times[st.base] || s.times.R || s.times.S2 }));
+    st.custom.forEach((c) => list.push({ ...c, custom: true, times: {} }));
+    return list.sort((a, b) => a.time.localeCompare(b.time));
+  }
+  function mixLabel(day) {
+    const st = dayState(day);
+    const same = (b) => day.stops.every((s) => !!st.picks[s.id] === !!s.times[b]) && !st.custom.length && !Object.keys(st.times).length;
+    return same("R") ? "Relaxed" : same("S2") ? "Scenario 2" : "Our mix";
+  }
+  const mins = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  function fmt(t) { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`; }
+  function warnings(day, list) {
+    const out = {};
+    const train = list.find((x) => x.fixed);
+    list.forEach((s, i) => {
+      const w = [];
+      if (s.closes && mins(s.time) > mins(s.closes) - 45) w.push(`Closes at ${fmt(s.closes)}. Go earlier.`);
+      const n = list[i + 1];
+      if (n && mins(n.time) - mins(s.time) < 20) w.push(`Next stop is only ${mins(n.time) - mins(s.time)} min later.`);
+      if (SIGHTS.has(s.place)) {
+        const other = T.days.find((d) => d.id !== day.id && stopsFor(d).some((x) => x.place === s.place));
+        if (other) w.push(`Also planned on ${other.label}.`);
+      }
+      if (train && !s.fixed && mins(s.time) > mins(train.time)) w.push("This is after you leave for the train.");
+      if (w.length) out[s.id] = w;
+    });
+    return out;
+  }
+
+  // ---------- Wikipedia images ----------
+  const pending = {};
+  function wikiData(key) {
+    const pl = P[key];
+    if (!pl || !pl.wiki) return Promise.resolve(null);
+    if (wiki[key]) return Promise.resolve(wiki[key]);
+    if (pending[key]) return pending[key];
+    pending[key] = fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(pl.wiki))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j) return null;
+        const d = { thumb: j.thumbnail && j.thumbnail.source, image: (j.originalimage && j.originalimage.source) || (j.thumbnail && j.thumbnail.source), url: j.content_urls && j.content_urls.mobile && j.content_urls.mobile.page };
+        wiki[key] = d; save(LS.wiki, wiki); return d;
+      })
+      .catch(() => null);
+    return pending[key];
+  }
+  function hydrateImages(root = document) {
+    root.querySelectorAll("[data-img]").forEach((el) => {
+      const key = el.dataset.img, big = el.dataset.size === "big";
+      wikiData(key).then((d) => {
+        const src = d && (big ? d.image : d.thumb);
+        if (!src) return;
+        const img = new Image();
+        img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+        img.onload = () => { el.classList.add("has-img"); el.prepend(img); };
+        img.src = src;
+      });
+    });
+  }
+  function art(key, size = "small") {
+    const pl = P[key] || { kind: "street" };
+    return `<div class="art k-${pl.kind}" data-img="${key}" data-size="${size}" aria-hidden="true">
+      <svg viewBox="0 0 60 60"><path d="M10 56V30a20 20 0 0 1 40 0v26" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 56V34a10 10 0 0 1 20 0v22" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+    </div>`;
+  }
+
+  // ---------- now / next ----------
+  function nowNext() {
+    const now = new Date();
+    const start = new Date(T.start);
+    if (now < start) {
+      const h = Math.floor((start - now) / 36e5);
+      return { mode: "before", text: h >= 24 ? `${Math.floor(h / 24)} days, ${h % 24} hours to go` : `${h} hours to go` };
+    }
+    const iso = now.toLocaleDateString("en-CA");
+    const day = T.days.find((d) => d.date === iso);
+    if (!day) return { mode: "after" };
+    const list = stopsFor(day);
+    const cur = now.getHours() * 60 + now.getMinutes();
+    let i = list.findIndex((s) => mins(s.time) > cur);
+    const nowStop = i === -1 ? list[list.length - 1] : list[Math.max(0, i - 1)];
+    const next = i === -1 ? null : list[i];
+    return { mode: "during", day, now: nowStop, next, inMin: next ? mins(next.time) - cur : 0 };
+  }
+
+  // ---------- render ----------
+  function render() {
+    document.querySelectorAll(".tab").forEach((b) => b.dataset.tab === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+    document.body.classList.toggle("editing", !!draft);
+    if (mapObj) { mapObj.remove(); mapObj = null; }
+    const v = $("#view");
+    v.className = "view-" + tab;
+    if (tab === "journey") v.innerHTML = renderJourney();
+    if (tab === "map") { v.innerHTML = renderMap(); drawMap(); }
+    if (tab === "stay") v.innerHTML = renderStay();
+    if (tab === "photos") v.innerHTML = renderPhotos();
+    $("#editbar").hidden = !draft;
+    hydrateImages(v);
+  }
+
+  function syncLine() {
+    if (syncState === "local") return `Saved on this phone only. Add a sync link to share it.`;
+    if (syncState === "loading") return `Loading the shared plan…`;
+    if (syncState === "error") return `Offline. Showing the last plan you loaded.`;
+    if (!shared.updatedAt) return `Shared plan. Nobody has changed it yet.`;
+    const t = new Date(shared.updatedAt);
+    return `Shared plan. Changed ${t.toLocaleString("en-IN", { weekday: "short", hour: "numeric", minute: "2-digit" })} by ${esc(shared.updatedBy)}.`;
+  }
+
+  function hero() {
+    const n = nowNext();
+    if (n.mode === "before") return `<section class="hero"><p class="hero-k">Jodhpur, the Blue City</p><p class="hero-big">${n.text}</p><p class="hero-s">Land at 9:30 AM on Thu 10 Dec.</p></section>`;
+    if (n.mode === "during" && n.now) {
+      return `<section class="hero live">
+        <button class="hero-now" data-open="${esc(n.now.place)}">
+          <span class="hero-k">Now</span><span class="hero-big">${esc(n.now.name)}</span>
+          <span class="hero-s">${esc((P[n.now.place] || {}).hook || "")}</span></button>
+        ${n.next ? `<button class="hero-next" data-open="${esc(n.next.place)}"><span class="hero-k">Next in ${n.inMin} min</span><strong>${esc(n.next.name)}</strong><span>${fmt(n.next.time)}</span></button>` : ""}
+      </section>`;
+    }
+    return `<section class="hero"><p class="hero-k">Jodhpur is done</p><p class="hero-big">On to the desert.</p></section>`;
+  }
+
+  function renderJourney() {
+    const day = T.days[dayIdx];
+    const st = dayState(day);
+    const list = stopsFor(day);
+    const warn = draft ? warnings(day, list) : {};
+    const unpicked = day.stops.filter((s) => !st.picks[s.id]);
+    const ed = !!draft;
+
+    return `
+      ${ed ? "" : hero()}
+      <p class="sync">${syncLine()}</p>
+
+      <section class="days" aria-label="Days">
+        ${T.days.map((d, i) => `<button class="day ${i === dayIdx ? "on" : ""}" data-day="${i}"><span class="day-l">${esc(d.label)}</span><span class="day-m">${esc(mixLabel(d))}</span></button>`).join("")}
+      </section>
+
+      <p class="mood">${esc(day.mood)}</p>
+
+      ${ed ? `<section class="base">
+        <p class="base-q">Start this day from</p>
+        <div class="seg" role="group">
+          <button data-base="R" class="${mixLabel(day) === "Relaxed" ? "on" : ""}">Relaxed</button>
+          <button data-base="S2" class="${mixLabel(day) === "Scenario 2" ? "on" : ""}">Scenario 2</button>
+        </div>
+        <p class="hint">Then add or remove stops. Tap a time to change it.</p>
+      </section>` : ""}
+
+      <ol class="rope">
+        ${list.map((s) => {
+          const pl = P[s.place] || {};
+          const isDone = done[day.id + ":" + s.id];
+          return `<li class="stop ${s.rest ? "rest" : ""} ${s.fixed ? "fixed" : ""} ${isDone ? "done" : ""}">
+            <span class="bead" aria-hidden="true"></span>
+            ${ed ? `<input class="time" type="time" value="${s.time}" data-time="${esc(s.id)}" aria-label="Time for ${esc(s.name)}" ${s.fixed ? "disabled" : ""}>`
+                 : `<span class="time">${fmt(s.time)}</span>`}
+            <button class="card" data-open="${esc(s.place)}" data-stop="${esc(s.id)}" ${s.rest || s.custom ? "data-plain" : ""}>
+              ${s.rest || s.custom ? "" : art(s.place)}
+              <span class="card-body">
+                <span class="card-name">${esc(s.name)}</span>
+                <span class="card-hook">${esc(s.custom ? s.note : (s.rest ? s.note : pl.hook))}</span>
+                ${s.note && !s.rest && !s.custom ? `<span class="card-note">${esc(s.note)}</span>` : ""}
+              </span>
+            </button>
+            ${ed ? `<div class="edit-row"><span class="tags">${tagHtml(s)}</span>${s.fixed ? "" : `<button class="link" data-remove="${esc(s.id)}">Remove</button>`}</div>` : ""}
+            ${warn[s.id] ? `<p class="warn">${warn[s.id].map(esc).join(" ")}</p>` : ""}
+          </li>`;
+        }).join("")}
+      </ol>
+
+      ${ed && unpicked.length ? `<section class="pool">
+        <h2>More stops for ${esc(day.label)}</h2>
+        <ul>${unpicked.map((s) => `<li><div><span class="pool-name">${esc(s.name)}</span>
+          <span class="pool-meta">${Object.entries(s.times).map(([p, t]) => `${T.plans[p].name} ${fmt(t)}`).join(", ")}</span></div>
+          <button class="add" data-add="${esc(s.id)}">Add</button></li>`).join("")}</ul>
+      </section>` : ""}
+
+      ${ed ? `<details class="custom"><summary>Add our own stop</summary>
+        <form id="customForm">
+          <label>Name<input name="name" required maxlength="60" placeholder="Café at Navchokiya"></label>
+          <label>Time<input name="time" type="time" required value="16:00"></label>
+          <label>Note<input name="note" maxlength="100" placeholder="Optional"></label>
+          <button type="submit" class="primary">Add stop</button>
+        </form></details>`
+      : `<div class="actions"><button class="ghost" id="startEdit">Change the plan</button><button class="ghost" id="sharePlan">Send as text</button></div>`}`;
+  }
+  function tagHtml(s) {
+    if (s.custom) return `<span class="tag own">Ours</span>`;
+    return Object.keys(s.times).map((p) => `<span class="tag t-${p}">${T.plans[p].short}</span>`).join("");
+  }
+
+  // ---------- map ----------
+  function renderMap() {
+    return `<section class="days map-days">${T.days.map((d, i) => `<button class="day ${i === dayIdx ? "on" : ""}" data-day="${i}"><span class="day-l">${esc(d.label)}</span><span class="day-m">${stopsFor(d).length} stops</span></button>`).join("")}</section>
+      <div id="bigmap" role="region" aria-label="Map of ${esc(T.days[dayIdx].label)}"></div>
+      <p class="hint map-hint">Numbers show the order of the day. Tap a pin to read about the place.</p>`;
+  }
+  function pinIcon(n, kind) {
+    return L.divIcon({ className: "", html: `<span class="pin k-${kind}">${n}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] });
+  }
+  function drawMap() {
+    if (!window.L) { $("#bigmap").innerHTML = `<p class="hint">The map did not load. Check your connection.</p>`; return; }
+    const day = T.days[dayIdx];
+    const seen = new Set();
+    const pts = [];
+    stopsFor(day).forEach((s) => { const pl = P[s.place]; if (pl && pl.ll) pts.push({ s, pl }); });
+    mapObj = L.map("bigmap", { zoomControl: true, attributionControl: true });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(mapObj);
+    const line = [];
+    pts.forEach((p, i) => {
+      line.push(p.pl.ll);
+      const key = p.s.place + p.pl.ll.join();
+      const m = L.marker(p.pl.ll, { icon: pinIcon(i + 1, p.pl.kind), zIndexOffset: seen.has(key) ? -100 : 0 }).addTo(mapObj);
+      seen.add(key);
+      m.bindPopup(`<strong>${esc(fmt(p.s.time))}</strong> ${esc(p.s.name)}<br><button class="link" data-open="${esc(p.s.place)}">Read about it</button>`);
+    });
+    if (line.length > 1) L.polyline(line, { color: "#E3A21A", weight: 4, dashArray: "6 8" }).addTo(mapObj);
+    if (line.length) mapObj.fitBounds(L.latLngBounds(line).pad(0.2)); else mapObj.setView([26.2958, 73.0228], 13);
+  }
+
+  // ---------- place sheet ----------
+  function openSheet(key) {
+    const pl = P[key];
+    if (!pl) return;
+    const sh = $("#sheet");
+    const tickKey = (i) => "x:" + key + ":" + i;
+    const dir = `https://www.google.com/maps/dir/?api=1&destination=${pl.ll[0]},${pl.ll[1]}`;
+    sh.innerHTML = `
+      <div class="sheet-inner" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <button class="sheet-close" id="closeSheet" aria-label="Close">✕</button>
+        ${art(key, "big")}
+        <div class="sheet-body">
+          <h2 id="sheetTitle" class="sheet-title">${esc(pl.name)}</h2>
+          <p class="sheet-hook">${esc(pl.hook)}</p>
+
+          ${pl.feel ? `<h3>Experience it</h3>
+          <ul class="feel">${pl.feel.map((f, i) => `<li><label><input type="checkbox" data-tick="${tickKey(i)}" ${done[tickKey(i)] ? "checked" : ""}><span>${esc(f)}</span></label></li>`).join("")}</ul>` : ""}
+
+          ${pl.moment ? `<p class="moment"><span>Best moment</span>${esc(pl.moment)}</p>` : ""}
+
+          <details class="story" open>
+            <summary>The story</summary>
+            <p>${esc(pl.story)}</p>
+            ${pl.why ? `<p><strong>Why it matters.</strong> ${esc(pl.why)}</p>` : ""}
+            ${pl.fun ? `<p class="fun">${esc(pl.fun)}</p>` : ""}
+          </details>
+
+          <div id="minimap" aria-label="Map"></div>
+          <div class="actions">
+            <a class="primary" href="${dir}" target="_blank" rel="noopener">Directions</a>
+            ${pl.wiki ? `<a class="ghost" href="https://en.wikipedia.org/wiki/${encodeURIComponent(pl.wiki)}" target="_blank" rel="noopener">Read more</a>` : ""}
+          </div>
+          ${pl.wiki ? `<p class="credit">Photo from Wikipedia. Tap Read more for credits.</p>` : ""}
+        </div>
+      </div>`;
+    sh.hidden = false;
+    document.body.classList.add("sheet-open");
+    hydrateImages(sh);
+    $("#closeSheet").focus();
+    if (window.L) {
+      if (sheetMap) sheetMap.remove();
+      sheetMap = L.map("minimap", { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false }).setView(pl.ll, 15);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(sheetMap);
+      L.marker(pl.ll, { icon: pinIcon("★", pl.kind) }).addTo(sheetMap);
+      const hotel = P.hotel.ll;
+      if (key !== "hotel") L.marker(hotel, { icon: pinIcon("H", "stay") }).addTo(sheetMap);
+      if (key !== "hotel") sheetMap.fitBounds(L.latLngBounds([pl.ll, hotel]).pad(0.3), { maxZoom: 15 });
+    }
+  }
+  function closeSheet() {
+    const sh = $("#sheet");
+    if (sheetMap) { sheetMap.remove(); sheetMap = null; }
+    sh.hidden = true; sh.innerHTML = "";
+    document.body.classList.remove("sheet-open");
+  }
+
+  // ---------- stay ----------
+  const STAY_FIELDS = [
+    ["stay.hotel", "Hotel"], ["stay.address", "Address"], ["stay.checkIn", "Check-in"], ["stay.checkOut", "Check-out"],
+    ["stay.phone", "Hotel phone"], ["stay.bookingRef", "Booking ref"],
+    ["arrival.mode", "Arrive by"], ["arrival.when", "Arrival time"], ["arrival.where", "Arrival place"], ["arrival.ref", "PNR / ticket"],
+    ["departure.mode", "Leave by"], ["departure.when", "Departure time"], ["departure.where", "Departure place"], ["departure.ref", "PNR / ticket"],
+    ["stay.notes", "Notes"]
+  ];
+  function val(c, path) {
+    const o = (plan().stay || {})[c.id] || {};
+    if (path in o) return o[path];
+    return path.split(".").reduce((a, k) => (a ? a[k] : ""), c) || "";
+  }
+  function renderStay() {
+    return `<p class="sync">${syncLine()}</p>` + T.cities.map((c) => {
+      const has = (p) => !!val(c, p);
+      if (editingCity === c.id) {
+        return `<section class="city"><h2 class="city-name">${esc(c.name)}</h2>
+          <form id="stayForm" data-city="${c.id}">
+            ${STAY_FIELDS.map(([p, l]) => `<label>${l}<input name="${p}" value="${esc(val(c, p))}"></label>`).join("")}
+            <div class="actions"><button class="primary" type="submit">Save for everyone</button><button class="ghost" type="button" id="cancelStay">Cancel</button></div>
+          </form></section>`;
+      }
+      const empty = !has("stay.hotel");
+      return `<section class="city ${empty ? "empty" : ""}">
+        <div class="city-head"><h2 class="city-name">${esc(c.name)}</h2><span class="city-dates">${esc(c.dates)}</span></div>
+        ${empty ? `<p class="hint">No booking details yet. Add the hotel, check-in and travel times.</p>` : `
+        <div class="ticket">
+          <div class="leg"><span class="leg-l">In</span><strong>${esc(val(c, "arrival.when"))}</strong><span>${esc(val(c, "arrival.mode"))}. ${esc(val(c, "arrival.where"))}</span>${has("arrival.ref") ? `<span class="ref">${esc(val(c, "arrival.ref"))}</span>` : ""}</div>
+          <div class="leg"><span class="leg-l">Out</span><strong>${esc(val(c, "departure.when"))}</strong><span>${esc(val(c, "departure.mode"))}. ${esc(val(c, "departure.where"))}</span>${has("departure.ref") ? `<span class="ref">${esc(val(c, "departure.ref"))}</span>` : ""}</div>
+        </div>
+        <dl class="facts">
+          <dt>Hotel</dt><dd>${esc(val(c, "stay.hotel"))}</dd>
+          <dt>Address</dt><dd>${esc(val(c, "stay.address"))}${c.stay && c.stay.mapsUrl ? ` <a href="${c.stay.mapsUrl}" target="_blank" rel="noopener">Open map</a>` : ""}</dd>
+          <dt>Check-in</dt><dd>${esc(val(c, "stay.checkIn"))}</dd>
+          <dt>Check-out</dt><dd>${esc(val(c, "stay.checkOut"))}</dd>
+          ${has("stay.phone") ? `<dt>Phone</dt><dd><a href="tel:${esc(val(c, "stay.phone"))}">${esc(val(c, "stay.phone"))}</a></dd>` : ""}
+          ${has("stay.bookingRef") ? `<dt>Booking</dt><dd>${esc(val(c, "stay.bookingRef"))}</dd>` : ""}
+          ${has("stay.notes") ? `<dt>Nearby</dt><dd>${esc(val(c, "stay.notes"))}</dd>` : ""}
+        </dl>
+        ${c.tips ? `<ul class="tips">${c.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}`}
+        <button class="ghost" data-edit="${c.id}">${empty ? "Add details" : "Edit details"}</button>
+      </section>`;
+    }).join("");
+  }
+
+  // ---------- photos ----------
+  const mb = (n) => (n > 1e9 ? (n / 1e9).toFixed(2) + " GB" : (n / 1e6).toFixed(1) + " MB");
+  function renderPhotos() {
+    if (!Drive.configured()) {
+      return `<section class="panel"><h2>Connect Google Drive</h2><p>Uploads need a Google Client ID. Open <code>config.js</code> and paste your ID. The steps are in <code>README.md</code>.</p></section>`;
+    }
+    const today = new Date().toDateString();
+    const todays = log.filter((l) => new Date(l.at).toDateString() === today);
+    const size = todays.reduce((a, l) => a + l.size, 0);
+    const folder = Drive.folderUrl();
+    const signed = Drive.signedIn();
+    return `
+      <section class="panel">
+        <h2>Keep today's moments</h2>
+        <p class="hint">Files go to "${esc(CONFIG.DRIVE_FOLDER_NAME)}" in Google Drive. Use Wi-Fi for videos. Keep this screen open until each file shows Saved.</p>
+        ${signed ? "" : `<button class="primary" id="signIn">Sign in with Google</button>`}
+        <label class="pick ${signed ? "" : "off"}"><input type="file" id="files" accept="image/*,video/*" multiple ${signed ? "" : "disabled"}><span>Choose photos and videos</span></label>
+        ${folder ? `<a class="link" href="${folder}" target="_blank" rel="noopener">Open the Drive folder</a>` : ""}
+      </section>
+      ${queue.length ? `<ul class="queue">${queue.map((q) => `<li class="q ${q.state}">
+          <span class="q-name">${esc(q.file.name)}</span><span class="q-size">${mb(q.file.size)}</span>
+          <span class="bar"><span style="width:${Math.round(q.p * 100)}%"></span></span>
+          <span class="q-state">${q.state === "done" ? "Saved. You can delete it from your phone." : q.state === "error" ? esc(q.err) : q.state === "up" ? Math.round(q.p * 100) + "%" : "Waiting"}</span>
+          ${q.state === "error" ? `<button class="link" data-retry="${q.id}">Try again</button>` : ""}</li>`).join("")}</ul>` : ""}
+      <section class="panel">
+        <h2>Saved today</h2>
+        ${todays.length ? `<p class="big">${todays.length} files, ${mb(size)}</p><p class="hint">These are in Drive. You can delete them from your phone.</p>
+          <ul class="log">${todays.slice(-30).reverse().map((l) => `<li>${esc(l.name)} <span>${mb(l.size)}</span></li>`).join("")}</ul>`
+        : `<p class="hint">Nothing saved yet today.</p>`}
+      </section>`;
+  }
+  let wakeLock = null;
+  async function runQueue() {
+    if (runQueue.busy) return;
+    runQueue.busy = true;
+    try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
+    for (const q of queue) {
+      if (q.state !== "wait") continue;
+      q.state = "up"; if (tab === "photos") render();
+      try {
+        let last = 0;
+        await Drive.uploadFile(q.file, (p) => { q.p = p; if (tab === "photos" && Date.now() - last > 300) { last = Date.now(); render(); } });
+        q.state = "done"; q.p = 1;
+        log.push({ name: q.file.name, size: q.file.size, at: Date.now() }); save(LS.log, log);
+      } catch (e) { q.state = "error"; q.err = e.message; }
+      if (tab === "photos") render();
+    }
+    runQueue.busy = false;
+    try { await wakeLock?.release(); } catch {}
+    toast(`${queue.filter((q) => q.state === "done").length} of ${queue.length} files saved to Drive.`);
+  }
+
+  // ---------- sync ----------
+  async function pull(quiet) {
+    if (!Sync.enabled() || draft) return;
+    try {
+      const s = await Sync.pull();
+      if (s.plan && s.version !== shared.version) {
+        const first = syncState === "loading";
+        shared = { plan: s.plan, version: s.version, updatedAt: s.updatedAt, updatedBy: s.updatedBy };
+        save(LS.plan, shared);
+        if (!first && !quiet) toast(`${s.updatedBy || "Someone"} changed the plan.`);
+      } else if (!s.plan) {
+        shared.version = s.version;
+      }
+      syncState = "ok";
+    } catch { syncState = "error"; }
+    render();
+  }
+
+  function ask(field, question) {
+    if (!me[field]) {
+      const a = window.prompt(question);
+      if (!a) return null;
+      me[field] = a.trim(); save(LS.me, me);
+    }
+    return me[field];
+  }
+
+  async function publish(newPlan) {
+    if (!Sync.enabled()) {
+      shared = { ...shared, plan: newPlan, updatedAt: new Date().toISOString(), updatedBy: "this phone" };
+      save(LS.plan, shared); return true;
+    }
+    const by = ask("name", "Your name (others see who changed the plan):");
+    const pin = by && ask("pin", "Trip PIN:");
+    if (!pin) return false;
+    try {
+      const r = await Sync.push({ plan: newPlan, baseVersion: shared.version, pin, by });
+      if (r.error === "Wrong PIN.") { delete me.pin; save(LS.me, me); toast("Wrong PIN. Try again."); return false; }
+      if (r.error === "conflict") {
+        shared = { plan: r.plan || shared.plan, version: r.version, updatedAt: r.updatedAt, updatedBy: r.updatedBy };
+        save(LS.plan, shared);
+        toast(`${r.updatedBy || "Someone"} changed the plan first. Make your change again.`);
+        return false;
+      }
+      if (r.error) { toast(r.error); return false; }
+      shared = { plan: r.plan, version: r.version, updatedAt: r.updatedAt, updatedBy: r.updatedBy };
+      save(LS.plan, shared); syncState = "ok";
+      return true;
+    } catch (e) { toast(e.message); return false; }
+  }
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  // ---------- events ----------
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("button, a[data-open]");
+    if (!b) { if (e.target.id === "sheet") closeSheet(); return; }
+    const day = T.days[dayIdx];
+
+    if (b.dataset.tab) { tab = b.dataset.tab; editingCity = null; render(); window.scrollTo(0, 0); return; }
+    if (b.dataset.day) { dayIdx = +b.dataset.day; render(); return; }
+    if (b.dataset.open && !draft) { if (!("plain" in b.dataset)) openSheet(b.dataset.open); return; }
+    if (b.id === "closeSheet") { closeSheet(); return; }
+
+    if (b.id === "startEdit") { draft = clone(shared.plan); render(); window.scrollTo(0, 0); return; }
+    if (b.id === "discard") { draft = null; render(); toast("Changes discarded."); return; }
+    if (b.id === "publish") {
+      b.disabled = true;
+      const ok = await publish(draft);
+      b.disabled = false;
+      if (ok) { draft = null; render(); toast(Sync.enabled() ? "Published. Everyone now sees this plan." : "Saved on this phone."); }
+      else render();
+      return;
+    }
+    if (draft) {
+      const st = dayState(day);
+      if (b.dataset.base) { draft.days[day.id] = freshDay(day, b.dataset.base); render(); return; }
+      if (b.dataset.add) { st.picks[b.dataset.add] = true; render(); return; }
+      if (b.dataset.remove) {
+        const id = b.dataset.remove;
+        delete st.picks[id]; delete st.times[id];
+        st.custom = st.custom.filter((c) => c.id !== id);
+        render(); return;
+      }
+    }
+    if (b.id === "sharePlan") {
+      const text = T.days.map((d) => `${d.label} (${mixLabel(d)})\n` + stopsFor(d).map((s) => `  ${fmt(s.time)}  ${s.name}`).join("\n")).join("\n\n");
+      if (navigator.share) { try { await navigator.share({ title: T.title, text }); } catch {} }
+      else { await navigator.clipboard.writeText(text); toast("Plan copied."); }
+      return;
+    }
+    if (b.dataset.edit) { editingCity = b.dataset.edit; render(); return; }
+    if (b.id === "cancelStay") { editingCity = null; render(); return; }
+    if (b.id === "signIn") {
+      try { await Drive.signIn(); await Drive.ensureFolder(); toast("Signed in. The Drive folder is ready."); } catch (err) { toast(err.message); }
+      render(); return;
+    }
+    if (b.dataset.retry) { const q = queue.find((x) => x.id === +b.dataset.retry); if (q) { q.state = "wait"; q.p = 0; runQueue(); } }
+  });
+
+  document.addEventListener("change", (e) => {
+    const el = e.target;
+    if (el.dataset.time && draft) {
+      const st = dayState(T.days[dayIdx]);
+      st.times[el.dataset.time] = el.value;
+      const c = st.custom.find((x) => x.id === el.dataset.time); if (c) c.time = el.value;
+      render();
+    }
+    if (el.dataset.tick) { done[el.dataset.tick] = el.checked; save(LS.done, done); }
+    if (el.id === "files" && el.files.length) {
+      [...el.files].forEach((f) => queue.push({ id: queue.length + 1, file: f, p: 0, state: "wait" }));
+      render(); runQueue();
+    }
+  });
+
+  document.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.id === "customForm" && draft) {
+      const d = new FormData(f);
+      dayState(T.days[dayIdx]).custom.push({ id: "c" + Date.now(), name: d.get("name"), time: d.get("time"), note: d.get("note"), place: "custom" });
+      render();
+    }
+    if (f.id === "stayForm") {
+      const next = clone(shared.plan);
+      next.stay = next.stay || {};
+      next.stay[f.dataset.city] = Object.fromEntries(new FormData(f).entries());
+      if (await publish(next)) { editingCity = null; toast("Saved for everyone."); }
+      render();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(true); });
+  window.addEventListener("beforeunload", (e) => {
+    if (draft || queue.some((q) => q.state === "up" || q.state === "wait")) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  render();
+  pull(true);
+  setInterval(() => pull(false), (CONFIG.SYNC_EVERY || 30) * 1000);
+  setInterval(() => { if (tab === "journey" && !draft) render(); }, 60000);
+})();

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#24396F">
+  <title>Rajasthan Trip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1 class="brand">Rajasthan Trip</h1>
+    <p class="sub">Jodhpur, then Jaisalmer and Jaipur</p>
+  </header>
+
+  <main id="view"></main>
+
+  <div id="editbar" class="editbar" hidden>
+    <span>You are changing the plan.</span>
+    <button class="ghost light" id="discard">Discard</button>
+    <button class="primary gold" id="publish">Publish to everyone</button>
+  </div>
+
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab" data-tab="journey" aria-current="page">Journey</button>
+    <button class="tab" data-tab="map">Map</button>
+    <button class="tab" data-tab="stay">Stay</button>
+    <button class="tab" data-tab="photos">Photos</button>
+  </nav>
+
+  <div id="sheet" class="sheet" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="sync.js"></script>
+  <script src="drive.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
