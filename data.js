@@ -257,11 +257,22 @@ window.TRIP = {
       moment: "Quiet streets before dawn."
     },
     jpstay: {
-      name: "Your Jaipur hotel", photos: "Jaipur pink city", ll: [26.9124, 75.7873], kind: "stay",
-      hook: "Rest first. Jaipur can wait until after lunch.",
-      story: "Jaipur was founded in 1727 by Maharaja Sawai Jai Singh II. It was one of the first planned cities in India, with a grid of wide streets.",
-      feel: ["Sleep in after the night train.", "Have a slow breakfast."],
-      moment: "Waking up late with nothing to rush for."
+      name: "Alsisar Haveli", photos: "Alsisar Haveli Jaipur", ll: [26.92287, 75.80421], kind: "stay",
+      hook: "A nobleman's town house from 1892. Sleep in after the night train.",
+      story: "The Thakur of Alsisar, from the Shekhawat Rajput family, built this haveli in 1892 as his family's Jaipur home, so they could attend events at the royal court. It became a heritage hotel in 1994.",
+      why: "It is a member of Historic Hotels Worldwide, and it is about a 5-minute walk from the walls of the Pink City.",
+      feel: ["Sleep in after the 3:20 AM arrival.", "Walk through the courtyards and gardens.", "Look at the old furniture and the block-printed fabrics in the rooms."],
+      moment: "A slow breakfast in the courtyard after a good sleep.",
+      eat: [["Breakfast and Rajasthani meals", "The hotel restaurant", "Easy after the night train."]],
+      buy: [["Block-printed textiles", "Shops on MI Road, 2 min walk", "Look for hand block prints, not screen prints."]]
+    },
+    jpstay2: {
+      name: "Laxmi Palace Heritage Boutique Hotel", photos: "Bani Park Jaipur heritage hotel", ll: [26.9285, 75.7945], kind: "stay",
+      hook: "Your quiet base in Bani Park for the last two nights.",
+      story: "Bani Park is a calm, leafy part of Jaipur, just outside the busy old city. Many old family houses here are now small heritage hotels.",
+      feel: ["Rest in the garden after the forts.", "Have tea on the roof in the evening."],
+      moment: "A quiet evening after a busy day in the old city.",
+      eat: [["Breakfast", "In the hotel", "Ask what is included."]]
     },
     jpfood: {
       name: "Lunch or dinner in the old city", photos: "Jaipur restaurant", ll: [26.9208, 75.8227], kind: "food",
@@ -423,7 +434,7 @@ window.TRIP = {
       dates: "15–18 Dec 2026",
       stay: {
         hotel: "Alsisar Haveli, then Laxmi Palace Heritage Boutique Hotel",
-        address: "",
+        address: "Alsisar Haveli: Sansar Chandra Road, Jaipur 302001. Laxmi Palace: D-194/B Jagdish Marg, Bani Park, Jaipur.",
         checkIn: "Alsisar Haveli: room booked from 14 Dec, so you can go in when you arrive at about 4 AM (confirm with the hotel). Laxmi Palace: from 2 PM on Wed 16 Dec (hotel listing).",
         checkOut: "Alsisar Haveli: Wed 16 Dec, 12 PM. Laxmi Palace: Fri 18 Dec, 12 PM. Ask to keep your bags until you leave for the flight. (Times from hotel listings; confirm with each hotel.)",
         phone: "",
@@ -536,7 +547,7 @@ window.TRIP = {
         { id: "p-amber", place: "amber", name: "Amber Fort", note: "About 30–40 min by car. Go early.", times: { R: "08:30", S2: "08:30" } },
         { id: "p-jalmahal", mins: 20, place: "jalmahal", name: "Jal Mahal photo stop", note: "On the way back.", times: { R: "11:45", S2: "11:45" } },
         { id: "p-lunch2", mins: 60, place: "jpfood", name: "Lunch", times: { R: "12:30", S2: "12:30" } },
-        { id: "p-rest2", place: "jpstay", name: "Rest", note: "Move to Laxmi Palace. Check-in from 2 PM.", times: { R: "14:00", S2: "14:00" }, rest: true },
+        { id: "p-rest2", place: "jpstay2", name: "Move to Laxmi Palace, then rest", note: "Collect your bags at Alsisar Haveli first. About 10 min by cab to Bani Park. Check-in from 2 PM.", times: { R: "14:00", S2: "14:00" }, rest: true },
         { id: "p-nahargarh1", place: "nahargarh", name: "Nahargarh Fort at sunset", times: { S2: "16:15" }, closes: "22:00" },
         { id: "p-dinner2", mins: 90, place: "jpfood", name: "Dinner", times: { R: "19:30", S2: "19:30" } }
       ]
@@ -545,11 +556,11 @@ window.TRIP = {
       id: "d8", city: "jaipur", label: "Thu 17 Dec", date: "2026-12-17",
       mood: "The old city on foot: the king's home, his stone clocks and the palace of winds.",
       stops: [
-        { id: "p-bfast3", mins: 45, place: "jpstay", name: "Breakfast", times: { R: "08:30", S2: "08:30" } },
+        { id: "p-bfast3", mins: 45, place: "jpstay2", name: "Breakfast", times: { R: "08:30", S2: "08:30" } },
         { id: "p-citypalace", place: "citypalace", name: "City Palace", times: { R: "09:30", S2: "09:30" }, closes: "18:30" },
         { id: "p-jantar", place: "jantar", name: "Jantar Mantar", note: "Next door to City Palace.", times: { R: "11:45", S2: "11:45" }, closes: "19:00" },
         { id: "p-lunch3", mins: 60, place: "jpfood", name: "Lunch", times: { R: "13:00", S2: "13:00" } },
-        { id: "p-rest3", place: "jpstay", name: "Rest", times: { R: "14:15", S2: "14:15" }, rest: true },
+        { id: "p-rest3", place: "jpstay2", name: "Rest", times: { R: "14:15", S2: "14:15" }, rest: true },
         { id: "p-hawa", place: "hawamahal", name: "Hawa Mahal", note: "A short walk from Jantar Mantar.", times: { R: "16:00", S2: "16:00" }, closes: "18:30" },
         { id: "p-bapu", place: "bapu", name: "Bapu Bazaar shopping", times: { S2: "17:00" } },
         { id: "p-dinner3", mins: 90, place: "jpfood", name: "Dinner", times: { R: "19:30", S2: "19:30" } }
@@ -559,10 +570,10 @@ window.TRIP = {
       id: "d9", city: "jaipur", label: "Fri 18 Dec", date: "2026-12-18",
       mood: "One last view over the pink city, then home.",
       stops: [
-        { id: "p-bfast4", mins: 60, place: "jpstay", name: "Slow breakfast and pack", note: "Check out by 12 PM. Ask Laxmi Palace to keep your bags until evening.", times: { R: "08:30", S2: "08:30" } },
+        { id: "p-bfast4", mins: 60, place: "jpstay2", name: "Slow breakfast and pack", note: "Check out by 12 PM. Ask Laxmi Palace to keep your bags until evening.", times: { R: "08:30", S2: "08:30" } },
         { id: "p-nahargarh", place: "nahargarh", name: "Nahargarh Fort", note: "Optional. The best view over Jaipur.", times: { R: "10:30" }, closes: "22:00" },
         { id: "p-lunch4", mins: 75, place: "jpfood", name: "Last Rajasthani lunch", times: { R: "13:00", S2: "13:00" } },
-        { id: "p-rest4", place: "jpstay", name: "Slow afternoon", note: "Café, hotel lobby or last small shopping.", times: { R: "14:30", S2: "14:30" }, rest: true },
+        { id: "p-rest4", place: "jpstay2", name: "Slow afternoon", note: "Café, hotel lobby or last small shopping.", times: { R: "14:30", S2: "14:30" }, rest: true },
         { id: "p-airport", place: "jpairport", name: "Leave for the airport", note: "Flight IX 2069 at 8:45 PM. Live status is in the City tab.", times: { R: "18:30", S2: "18:30" }, fixed: true }
       ]
     }
