@@ -25,6 +25,9 @@
   let dayMenu = null;
   let syncState = Sync.enabled() ? "loading" : "local";
   let mapObj = null, sheetMap = null;
+  // App lock: the PIN stays in this tab only. Private details are decrypted in memory.
+  let appPin = null, secrets = null, lockMsg = "", lockBusy = false, wrongTries = 0, editingPriv = null, changingPin = false;
+  try { appPin = sessionStorage.getItem("rt.pin"); } catch {}
   const queue = [];
 
   function freshDay(day, base) {
@@ -247,6 +250,9 @@
     document.body.classList.toggle("editing", !!draft);
     if (mapObj) { mapObj.remove(); mapObj = null; }
     const v = $("#view");
+    const locked = !secrets;
+    document.body.classList.toggle("locked", locked);
+    if (locked) { if (sortable) { sortable.destroy(); sortable = null; } v.className = "view-lock"; v.innerHTML = renderLock(); $("#editbar").hidden = true; return; }
     v.className = "view-" + tab;
     if (sortable) { sortable.destroy(); sortable = null; }
     if (tab === "journey") { v.innerHTML = renderJourney(); attachSort(); }
@@ -543,9 +549,9 @@
   // ---------- stay ----------
   const STAY_FIELDS = [
     ["stay.hotel", "Hotel"], ["stay.address", "Address"], ["stay.checkIn", "Check-in"], ["stay.checkOut", "Check-out"],
-    ["stay.phone", "Hotel phone"], ["stay.bookingRef", "Booking ref"],
-    ["arrival.mode", "Arrive by"], ["arrival.when", "Arrival time"], ["arrival.where", "Arrival place"], ["arrival.ref", "PNR / ticket"],
-    ["departure.mode", "Leave by"], ["departure.when", "Departure time"], ["departure.where", "Departure place"], ["departure.ref", "PNR / ticket"],
+    ["stay.phone", "Hotel phone"],
+    ["arrival.mode", "Arrive by"], ["arrival.when", "Arrival time"], ["arrival.where", "Arrival place"],
+    ["departure.mode", "Leave by"], ["departure.when", "Departure time"], ["departure.where", "Departure place"],
     ["stay.notes", "Notes"]
   ];
   function val(c, path) {
@@ -553,12 +559,84 @@
     if (path in o) return o[path];
     return path.split(".").reduce((a, k) => (a ? a[k] : ""), c) || "";
   }
+  // ---------- app lock and private details ----------
+  const PRIV_FIELDS = [
+    ["inPnr", "PNR or ticket, coming in"], ["inSeat", "Coach and seat, coming in"],
+    ["outPnr", "PNR or ticket, going out"], ["outSeat", "Coach and seat, going out"],
+    ["booking", "Hotel booking number"], ["pass", "Boarding pass or ticket link"], ["notes", "Other private notes"]
+  ];
+  const hasVault = () => !!(shared.plan && shared.plan.vault);
+  function renderLock() {
+    if (!Vault.supported()) return `<section class="panel lock"><h2>This browser cannot open the app</h2><p>Open the link in Chrome or Safari.</p></section>`;
+    if (syncState === "loading") return `<section class="panel lock"><h2>Opening…</h2></section>`;
+    const setup = !hasVault();
+    return `<section class="panel lock">
+      <h2>${setup ? "Set a 4-digit PIN" : "Enter your PIN"}</h2>
+      <p class="hint">${setup ? "Choose 4 digits for the group. You need them to open the app and to see tickets and bookings. Nobody can get the PIN back for you." : "4 digits. Ask the group if you do not know it."}</p>
+      <form id="${setup ? "pinSetForm" : "pinForm"}" autocomplete="off">
+        <label>PIN<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autofocus></label>
+        ${setup ? `<label>Type it again<input name="pin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>` : ""}
+        <div class="actions"><button class="primary" type="submit" ${lockBusy ? "disabled" : ""}>${lockBusy ? "Checking…" : setup ? "Set PIN" : "Open"}</button></div>
+      </form>
+      ${lockMsg ? `<p class="lock-msg">${esc(lockMsg)}</p>` : ""}
+      ${setup ? "" : `<button class="link" id="resetVault">Forgot the PIN?</button>`}
+    </section>`;
+  }
+  function renderPinPanel() {
+    if (changingPin) return `<section class="panel"><h2>Change the PIN</h2>
+      <form id="pinChangeForm" autocomplete="off">
+        <label>New PIN<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
+        <label>Type it again<input name="pin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
+        <div class="actions"><button class="primary" type="submit">Save new PIN</button><button class="ghost" type="button" id="cancelPin">Cancel</button></div>
+      </form></section>`;
+    return `<div class="pin-bar"><span>Private details are locked with the app PIN.</span><button class="link" id="changePin">Change PIN</button><button class="link" id="lockNow">Lock now</button></div>`;
+  }
+  function renderPrivate(c) {
+    const s = (secrets && secrets[c.id]) || {};
+    if (editingPriv === c.id) {
+      return `<form id="privForm" class="private" data-city="${c.id}" autocomplete="off"><h3 class="guide-h">Private details</h3>
+        ${PRIV_FIELDS.map(([k, l]) => `<label>${l}<input name="${k}" value="${esc(s[k] || "")}"></label>`).join("")}
+        <div class="actions"><button class="primary" type="submit">Save locked</button><button class="ghost" type="button" id="cancelPriv">Cancel</button></div></form>`;
+    }
+    const rows = PRIV_FIELDS.filter(([k]) => s[k]);
+    return `<div class="private"><h3 class="guide-h">Private details</h3>
+      ${rows.length ? `<dl class="facts">${rows.map(([k, l]) => `<dt>${l}</dt><dd>${k === "pass" && /^https:\/\//.test(s[k]) ? `<a href="${esc(s[k])}" target="_blank" rel="noopener">Open</a>` : esc(s[k])}</dd>`).join("")}</dl>` : `<p class="hint">Nothing yet. Add PNRs, seats, booking numbers or a boarding pass link. Only people with the PIN can see them.</p>`}
+      <button class="ghost" data-priv="${c.id}">${rows.length ? "Edit private details" : "Add private details"}</button></div>`;
+  }
+  // Save private details: encrypt in the browser, then publish only the locked blob.
+  async function saveSecrets(next, pin) {
+    const plan = next || clone(shared.plan);
+    plan.vault = await Vault.lock(secrets || {}, pin);
+    return publish(plan);
+  }
+  async function tryUnlock(pin) {
+    lockBusy = true; lockMsg = ""; render();
+    try {
+      secrets = await Vault.unlock(shared.plan.vault, pin);
+      appPin = pin; wrongTries = 0;
+      try { sessionStorage.setItem("rt.pin", pin); } catch {}
+    } catch {
+      wrongTries++;
+      lockMsg = "Wrong PIN. Try again.";
+      try { sessionStorage.removeItem("rt.pin"); } catch {}
+      await new Promise((r) => setTimeout(r, Math.min(8000, 500 * 2 ** wrongTries)));
+    }
+    lockBusy = false; render();
+  }
+  async function afterPull() {
+    if (secrets && !hasVault()) { secrets = null; appPin = null; try { sessionStorage.removeItem("rt.pin"); } catch {} return; }
+    if (!secrets && appPin && hasVault() && !lockBusy) await tryUnlock(appPin);
+    else if (secrets && hasVault() && appPin) {
+      try { secrets = await Vault.unlock(shared.plan.vault, appPin); } catch { secrets = null; appPin = null; lockMsg = "The PIN was changed. Enter the new PIN."; try { sessionStorage.removeItem("rt.pin"); } catch {} }
+    }
+  }
+
   function liveLink(leg) {
     if (!leg || !leg.live || !/^https:\/\//.test(leg.live.url)) return "";
     return `<a class="live" href="${esc(leg.live.url)}" target="_blank" rel="noopener">${esc(leg.live.label || "Live status")}</a>`;
   }
   function renderStay() {
-    return `<p class="sync">${syncLine()}</p>` + T.cities.map((c) => {
+    return `<p class="sync">${syncLine()}</p>` + renderPinPanel() + T.cities.map((c) => {
       const has = (p) => !!val(c, p);
       if (editingCity === c.id) {
         return `<section class="city"><h2 class="city-name">${esc(c.name)}</h2>
@@ -572,8 +650,8 @@
         <div class="city-head"><h2 class="city-name">${esc(c.name)}</h2><span class="city-dates">${esc(c.dates)}</span></div>
         ${empty ? `<p class="hint">No hotel details yet. Add the hotel and check-in times.</p>` : ""}
         ${has("arrival.when") || has("departure.when") ? `<div class="ticket">
-          <div class="leg"><span class="leg-l">In</span><strong>${esc(val(c, "arrival.when"))}</strong><span>${esc(val(c, "arrival.mode"))}. ${esc(val(c, "arrival.where"))}</span>${has("arrival.ref") ? `<span class="ref">${esc(val(c, "arrival.ref"))}</span>` : ""}${liveLink(c.arrival)}</div>
-          <div class="leg"><span class="leg-l">Out</span><strong>${esc(val(c, "departure.when"))}</strong><span>${esc(val(c, "departure.mode"))}. ${esc(val(c, "departure.where"))}</span>${has("departure.ref") ? `<span class="ref">${esc(val(c, "departure.ref"))}</span>` : ""}${liveLink(c.departure)}</div>
+          <div class="leg"><span class="leg-l">In</span><strong>${esc(val(c, "arrival.when"))}</strong><span>${esc(val(c, "arrival.mode"))}. ${esc(val(c, "arrival.where"))}</span>${liveLink(c.arrival)}</div>
+          <div class="leg"><span class="leg-l">Out</span><strong>${esc(val(c, "departure.when"))}</strong><span>${esc(val(c, "departure.mode"))}. ${esc(val(c, "departure.where"))}</span>${liveLink(c.departure)}</div>
         </div>` : ""}
         ${empty ? "" : `<dl class="facts">
           <dt>Hotel</dt><dd>${esc(val(c, "stay.hotel"))}</dd>
@@ -581,7 +659,6 @@
           <dt>Check-in</dt><dd>${esc(val(c, "stay.checkIn"))}</dd>
           <dt>Check-out</dt><dd>${esc(val(c, "stay.checkOut"))}</dd>
           ${has("stay.phone") ? `<dt>Phone</dt><dd><a href="tel:${esc(val(c, "stay.phone"))}">${esc(val(c, "stay.phone"))}</a></dd>` : ""}
-          ${has("stay.bookingRef") ? `<dt>Booking</dt><dd>${esc(val(c, "stay.bookingRef"))}</dd>` : ""}
           ${has("stay.notes") ? `<dt>Nearby</dt><dd>${esc(val(c, "stay.notes"))}</dd>` : ""}
         </dl>
         ${c.tips ? `<ul class="tips">${c.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
@@ -590,6 +667,7 @@
           <h3 class="guide-h">What to buy in ${esc(c.name)}</h3>
           <ul class="picks buy">${c.guide.shop.map(([w, where]) => `<li><strong>${esc(w)}</strong><span class="where">${esc(where)}</span></li>`).join("")}</ul>
           <ul class="tips">${c.guide.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}`}
+        ${renderPrivate(c)}
         <button class="ghost" data-edit="${c.id}">${empty ? "Add details" : "Edit details"}</button>
       </section>`;
     }).join("");
@@ -662,6 +740,8 @@
       }
       syncState = "ok";
     } catch { syncState = "error"; }
+    if (syncState === "error" && !Sync.enabled()) syncState = "local";
+    await afterPull();
     render();
   }
 
@@ -710,6 +790,18 @@
     if (!b) { if (e.target.id === "sheet") closeSheet(); return; }
     const day = T.days[dayIdx];
 
+    if (b.id === "resetVault") {
+      if (!confirm("This deletes all private details (tickets, bookings) for everyone, then lets you set a new PIN. It needs the trip save PIN. Go on?")) return;
+      const next = clone(shared.plan); delete next.vault;
+      if (await publish(next)) { lockMsg = ""; toast("Private details deleted. Set a new PIN."); }
+      render(); return;
+    }
+    if (!secrets) return;
+    if (b.id === "lockNow") { secrets = null; appPin = null; try { sessionStorage.removeItem("rt.pin"); } catch {} render(); return; }
+    if (b.id === "changePin") { changingPin = true; render(); return; }
+    if (b.id === "cancelPin") { changingPin = false; render(); return; }
+    if (b.dataset.priv) { editingPriv = b.dataset.priv; render(); return; }
+    if (b.id === "cancelPriv") { editingPriv = null; render(); return; }
     if (b.dataset.tab) { tab = b.dataset.tab; editingCity = null; render(); window.scrollTo(0, 0); return; }
     if (b.dataset.day) { dayIdx = +b.dataset.day; render(); return; }
     if (Date.now() - justDragged < 400) return;
@@ -795,6 +887,41 @@
   document.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
+    const okPin = (p) => /^[0-9]{4}$/.test(p);
+    if (f.id === "pinForm") { const p = new FormData(f).get("pin"); if (okPin(p) && !lockBusy) await tryUnlock(p); return; }
+    if (f.id === "pinSetForm" || f.id === "pinChangeForm") {
+      const d = new FormData(f), p = d.get("pin");
+      if (!okPin(p)) { toast("Use exactly 4 digits."); return; }
+      if (p !== d.get("pin2")) { toast("The two PINs are not the same."); return; }
+      const next = clone(shared.plan);
+      if (f.id === "pinSetForm") {
+        // Move any booking numbers saved in the open plan into the locked part.
+        secrets = {};
+        Object.entries(next.stay || {}).forEach(([cid, o]) => {
+          const s = {};
+          if (o["arrival.ref"]) s.inPnr = o["arrival.ref"];
+          if (o["departure.ref"]) s.outPnr = o["departure.ref"];
+          if (o["stay.bookingRef"]) s.booking = o["stay.bookingRef"];
+          delete o["arrival.ref"]; delete o["departure.ref"]; delete o["stay.bookingRef"];
+          if (Object.keys(s).length) secrets[cid] = s;
+        });
+      }
+      if (await saveSecrets(next, p)) {
+        appPin = p; changingPin = false; lockMsg = "";
+        try { sessionStorage.setItem("rt.pin", p); } catch {}
+        toast(f.id === "pinSetForm" ? "PIN set. Share it with the group in person or by call." : "PIN changed. Tell the group.");
+      } else if (f.id === "pinSetForm") secrets = null;
+      render(); return;
+    }
+    if (!secrets) return;
+    if (f.id === "privForm") {
+      const cid = f.dataset.city;
+      const before = secrets[cid];
+      secrets[cid] = Object.fromEntries([...new FormData(f).entries()].map(([k, v]) => [k, String(v).trim()]).filter(([, v]) => v));
+      if (await saveSecrets(null, appPin)) { editingPriv = null; toast("Saved and locked."); }
+      else secrets[cid] = before;
+      render(); return;
+    }
     if ((f.id === "customForm" || f.id === "insertForm") && draft) {
       const d = new FormData(f);
       dayState(T.days[dayIdx]).custom.push({ id: "c" + Date.now(), name: d.get("name"), time: d.get("time"), dur: +d.get("dur") || 30, note: d.get("note"), place: "custom" });
@@ -815,6 +942,7 @@
       const next = clone(shared.plan);
       next.stay = next.stay || {};
       next.stay[f.dataset.city] = Object.fromEntries(new FormData(f).entries());
+      if (next.vault === undefined && shared.plan.vault) next.vault = shared.plan.vault;
       if (await publish(next)) { editingCity = null; toast("Saved for everyone."); }
       render();
     }

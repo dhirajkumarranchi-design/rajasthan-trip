@@ -275,3 +275,10 @@ body.dragging .day:not(.on) .day-m::after { content: ", drop here"; }
 .daymenu span { font-weight: 700; font-size: 0.9rem; }
 .edit-btns { flex-wrap: wrap; justify-content: flex-end; }
 .live { font-weight: 700; color: var(--indigo); text-decoration: underline; margin-top: 2px; }
+body.locked .tabs, body.locked .editbar { display: none; }
+.lock { max-width: 360px; margin: 40px auto; text-align: left; }
+.lock input { letter-spacing: 0.5em; font-size: 1.4rem; text-align: center; }
+.lock-msg { color: #A3361F; font-weight: 700; margin-top: 12px; }
+.link { background: none; border: 0; padding: 4px 0; color: var(--indigo); text-decoration: underline; cursor: pointer; font-weight: 700; }
+.pin-bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 0.85rem; color: var(--muted); margin: 0 2px 12px; }
+.private { border-top: 1.5px dashed var(--line); margin: 12px 0; padding-top: 4px; }

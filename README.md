@@ -89,3 +89,11 @@ Commit. Every phone gets the new days. Stops that you already published stay as 
 ## Run on your computer
 
 Run `python3 -m http.server 8000` in this folder. Open `http://localhost:8000`.
+
+## App PIN and private details
+
+- The app opens with a 4-digit PIN. The first person to open it after this update sets the PIN.
+- Tickets, seats, booking numbers and boarding pass links go in **Private details** in the City tab. They are encrypted on the phone with the PIN (AES-GCM, PBKDF2-SHA-256, 600,000 rounds). Only the encrypted text is saved in the shared plan.
+- The PIN is never saved in this repo or on the server. Nobody can get it back. "Forgot the PIN?" deletes the private details so you can set a new PIN.
+- The day plan, places, hotel names and train times are in this public repo, so the PIN only hides them on screen. Only the private details are truly protected.
+- A 4-digit PIN slows people down but a determined person with a strong computer could guess it. Do not store anything that would cause real harm if it leaked.
