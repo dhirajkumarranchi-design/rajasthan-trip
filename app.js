@@ -569,6 +569,7 @@
   function renderLock() {
     if (!Vault.supported()) return `<section class="panel lock"><h2>This browser cannot open the app</h2><p>Open the link in Chrome or Safari.</p></section>`;
     if (syncState === "loading") return `<section class="panel lock"><h2>Opening…</h2></section>`;
+    if (syncState === "error" && !hasVault()) return `<section class="panel lock"><h2>Cannot reach the shared plan</h2><p class="hint">Check your internet connection, then reload the page.</p></section>`;
     const setup = !hasVault();
     return `<section class="panel lock">
       <h2>${setup ? "Set a 4-digit PIN" : "Enter your PIN"}</h2>
