@@ -170,11 +170,15 @@ window.TRIP = {
 
     // ---------- Jaisalmer ----------
     jsmstay: {
-      name: "Your Jaisalmer stay", photos: "Jaisalmer city view", ll: [26.9157, 70.9083], kind: "stay",
-      hook: "Your base in the golden city. Add the hotel in the City tab.",
-      story: "Jaisalmer is built of yellow sandstone, so the whole town glows gold in the morning and evening light.",
-      feel: ["Go up to the roof at sunrise and look at the fort.", "Have tea slowly. The desert mornings in December are cold."],
-      moment: "The fort turning gold at sunrise."
+      name: "Mandir Palace (WelcomHeritage)", photos: "Mandir Palace Jaisalmer Badal Vilas", ll: [26.9183, 70.9122], kind: "stay",
+      hook: "You sleep in a royal palace below the golden fort.",
+      story: "Maharawal Moolraj built Mandir Palace about two hundred years ago, around the temples of Shri Ram and Shri Girdhariji. The rulers of Jaisalmer lived here for more than two centuries. Later rulers added new wings; Jawahir Vilas is the newest, from the early 1900s.",
+      why: "Its tower, Badal Vilas (the 'palace in the clouds'), is the tallest building below the fort. Muslim craftsmen carved it in the shape of a tazia, so it is also called the Tazia Tower.",
+      feel: ["Look up at the five carved balconies of Badal Vilas.", "Go to the roof at sunrise and watch the fort turn gold.", "Have the welcome drink and ask the staff about the palace's history."],
+      moment: "The fort glowing gold from the palace roof at sunrise.",
+      fun: "Part of the palace is still a royal home and part is a museum.",
+      eat: [["Breakfast", "In the hotel. It is part of your booking.", "Eat on the terrace if it is open."]],
+      buy: [["Postcards and books on Jaisalmer", "Hotel shop or the palace museum shop", "Ask at the front desk."]]
     },
     jsmfood: {
       name: "Rooftop café with a fort view", photos: "Jaisalmer Fort rooftop", ll: [26.9124, 70.9126], kind: "food",
@@ -395,7 +399,16 @@ window.TRIP = {
       id: "jaisalmer",
       name: "Jaisalmer",
       dates: "12–14 Dec 2026",
-      stay: { hotel: "", address: "", checkIn: "", checkOut: "", phone: "", bookingRef: "", notes: "" },
+      stay: {
+        hotel: "WelcomHeritage Mandir Palace",
+        address: "Near Bank of Baroda, Gandhi Chowk, Jaisalmer 345001",
+        mapsUrl: "https://maps.google.com/?q=WelcomHeritage+Mandir+Palace+Gandhi+Chowk+Jaisalmer",
+        checkIn: "Sat 12 Dec, after 2 PM. Your train arrives about 8:30 PM.",
+        checkOut: "Mon 14 Dec, before 10 AM. Ask to keep your bags until you leave for the 5 PM train.",
+        phone: "9610441554",
+        bookingRef: "",
+        notes: "Superior room, 2 nights, breakfast included. Welcome drink on arrival, 10% off laundry and one spa session. Non-refundable. Carry Aadhaar, passport or driving licence. Put the booking ID and PNR in Private details."
+      },
       arrival: { mode: "Train 20486, Sabarmati–Jaisalmer SF Express", when: "Sat 12 Dec, 8:30 PM", where: "Jaisalmer station (last stop)", ref: "", live: { label: "Live train status", url: "https://www.ixigo.com/trains/20486/running-status" } },
       departure: { mode: "Train 12250, Swarna Nagari Express", when: "Mon 14 Dec, 5:00 PM", where: "Jaisalmer → Jaipur, arrives Tue 3:20 AM. Reach the station by 4:30 PM.", ref: "", live: { label: "Live train status", url: "https://www.ixigo.com/trains/12250/running-status" } },
       tips: [
@@ -471,7 +484,9 @@ window.TRIP = {
         { id: "umaid", place: "umaid", name: "Umaid Bhawan Palace Museum", note: "Keep bags in a booked cab.", times: { R: "10:00", S2: "10:00" }, closes: "17:00" },
         { id: "gypsy", mins: 75, place: "lunch", name: "Thali lunch at Gypsy", times: { R: "12:00", S2: "12:00" } },
         { id: "snacks", mins: 30, place: "snacks", name: "Snacks for the train", times: { R: "13:30", S2: "13:30" } },
-        { id: "station", place: "station", name: "Train 20486 to Jaisalmer, 2:50 PM", note: "Reach the station by 2:15 PM. Arrives 8:30 PM. Live status is in the City tab.", times: { R: "14:15", S2: "14:15" }, fixed: true }
+        { id: "station", place: "station", name: "Train 20486 to Jaisalmer, 2:50 PM", note: "Reach the station by 2:15 PM. Arrives 8:30 PM. Live status is in the City tab.", times: { R: "14:15", S2: "14:15" }, fixed: true },
+        { id: "j-arrive", mins: 30, place: "jsmstation", name: "Arrive in Jaisalmer", note: "About 8:30 PM. Take an auto or cab to Gandhi Chowk, about 10 min.", times: { R: "20:30", S2: "20:30" }, afterTrain: true },
+        { id: "j-checkin", mins: 60, place: "jsmstay", name: "Check in at Mandir Palace", note: "Welcome drink on arrival. Eat dinner at the hotel and sleep early.", times: { R: "21:00", S2: "21:00" }, afterTrain: true }
       ]
     },
     {
@@ -493,11 +508,12 @@ window.TRIP = {
       mood: "A slow lake morning, one carved haveli, then the night train.",
       stops: [
         { id: "j-badabagh", place: "badabagh", name: "Bada Bagh cenotaphs", note: "Optional early outing. About 15 min by car.", times: { S2: "08:00" }, closes: "18:00" },
-        { id: "j-bfast2", mins: 45, place: "jsmstay", name: "Slow breakfast", times: { R: "08:30", S2: "09:15" } },
+        { id: "j-bfast2", mins: 45, place: "jsmstay", name: "Breakfast and pack", note: "Check-out is before 10 AM.", times: { R: "08:15", S2: "09:00" } },
+        { id: "j-checkout", mins: 15, place: "jsmstay", name: "Check out, leave bags at the desk", note: "Ask for a late check-out if you want to rest in the room.", times: { R: "09:15", S2: "09:45" } },
         { id: "j-gadisar", place: "gadisar", name: "Gadisar Lake", note: "Take a short boat ride.", times: { R: "09:30", S2: "10:15" }, closes: "18:00" },
         { id: "j-patwon", place: "patwon", name: "Patwon ki Haveli", times: { R: "11:00" }, closes: "17:00" },
         { id: "j-lunch2", mins: 60, place: "jsmfood", name: "Lunch", times: { R: "12:30", S2: "12:00" } },
-        { id: "j-rest2", place: "jsmstay", name: "Pack and rest", note: "Buy dinner and water for the train.", times: { R: "13:45", S2: "13:15" }, rest: true },
+        { id: "j-rest2", place: "jsmstay", name: "Rest, then collect your bags", note: "Rest in the lobby or on the roof. Buy dinner and water for the train.", times: { R: "13:45", S2: "13:15" }, rest: true },
         { id: "j-train", place: "jsmstation", name: "Train 12250 to Jaipur, 5:00 PM", note: "Swarna Nagari Express. Reach the station by 4:30 PM. Arrives 3:20 AM. Live status is in the City tab.", times: { R: "16:30", S2: "16:30" }, fixed: true }
       ]
     },

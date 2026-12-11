@@ -134,7 +134,7 @@
         const other = T.days.find((d) => d.id !== day.id && stopsFor(d).some((x) => x.place === s.place));
         if (other) w.push(`Also planned on ${other.label}.`);
       }
-      if (train && !s.fixed && mins(s.time) > mins(train.time)) w.push("This is after you leave for the train.");
+      if (train && !s.fixed && !s.afterTrain && mins(s.time) > mins(train.time)) w.push("This is after you leave for the train.");
       if (w.length) out[s.id] = w;
     });
     return out;
