@@ -22,6 +22,7 @@
   let insertAfter = null;
   let sortable = null;
   let justDragged = 0;
+  let dayMenu = null;
   let syncState = Sync.enabled() ? "loading" : "local";
   let mapObj = null, sheetMap = null;
   const queue = [];
@@ -74,6 +75,22 @@
     st.custom.forEach((c) => list.push({ ...c, custom: true, times: {} }));
     list.forEach((s) => (s.dur = durOf(st, s)));
     return list.sort((a, b) => a.time.localeCompare(b.time));
+  }
+  // Move a stop to another day. It keeps its place card, time and duration.
+  function moveToDay(fromDay, id, toIdx) {
+    const toDay = T.days[toIdx];
+    if (!toDay || toDay.id === fromDay.id) return;
+    const s = stopsFor(fromDay).find((x) => x.id === id);
+    if (!s || s.fixed) return;
+    const fst = dayState(fromDay), tst = dayState(toDay);
+    if (s.custom) fst.custom = fst.custom.filter((c) => c.id !== id);
+    else {
+      delete fst.picks[id]; delete fst.times[id];
+      fst.removed = [...new Set([...(fst.removed || []), id])];
+    }
+    tst.custom.push({ id: "m" + Date.now(), name: s.name, time: s.time, dur: s.dur || 30, note: s.custom ? s.note : (s.note || ""), place: s.place, moved: true });
+    dayIdx = toIdx;
+    toast(`Moved to ${toDay.label} at ${fmt(s.time)}. Change the time if needed.`);
   }
   // Move a stop to a new position. Its time is set to fit between its new neighbours.
   function moveTo(day, id, newIndex) {
@@ -242,6 +259,16 @@
 
   // Press and hold a stop, then drag it. Works in view mode too:
   // the first move opens "Change the plan" so you can publish it.
+  // While dragging, light up the day tab under your finger. Drop there to move the stop to that day.
+  function overDay(ev) {
+    const pt = ev.touches ? ev.touches[0] : ev;
+    if (!pt) return;
+    document.querySelectorAll(".day").forEach((d) => {
+      const r = d.getBoundingClientRect();
+      const inside = pt.clientX >= r.left && pt.clientX <= r.right && pt.clientY >= r.top && pt.clientY <= r.bottom;
+      d.classList.toggle("drop", inside && +d.dataset.day !== dayIdx);
+    });
+  }
   function attachSort() {
     const ol = document.querySelector(".rope");
     if (!ol || !window.Sortable) return;
@@ -257,9 +284,22 @@
       animation: 160,
       ghostClass: "drag-ghost",
       chosenClass: "drag-chosen",
-      onStart: () => { if (navigator.vibrate) navigator.vibrate(15); },
+      onStart: () => { if (navigator.vibrate) navigator.vibrate(15); document.body.classList.add("dragging"); document.addEventListener("pointermove", overDay, true); document.addEventListener("touchmove", overDay, true); },
       onMove: (e) => !(e.related.classList.contains("fixed") && e.willInsertAfter),
       onEnd: (e) => {
+        document.body.classList.remove("dragging");
+        document.removeEventListener("pointermove", overDay, true);
+        document.removeEventListener("touchmove", overDay, true);
+        const target = document.querySelector(".day.drop");
+        if (target) {
+          target.classList.remove("drop");
+          const wasViewing = !draft;
+          if (wasViewing) draft = clone(shared.plan);
+          moveToDay(T.days[dayIdx], e.item.dataset.id, +target.dataset.day);
+          justDragged = Date.now();
+          render(); window.scrollTo(0, 0);
+          return;
+        }
         if (e.oldIndex === e.newIndex) return;
         const wasViewing = !draft;
         if (wasViewing) draft = clone(shared.plan);
@@ -317,13 +357,14 @@
           <button data-base="R" class="${mixLabel(day) === "Relaxed" ? "on" : ""}">Relaxed</button>
           <button data-base="S2" class="${mixLabel(day) === "Scenario 2" ? "on" : ""}">Scenario 2</button>
         </div>
-        <p class="hint">Press and hold a stop, then drag it up or down. You can also use the arrows. Change the start time and how long you stay. Tap "Add a stop after this" to put your own stop anywhere.</p>
+        <p class="hint">Press and hold a stop, then drag it up or down. To move it to another day, drag it onto that day at the top, or tap "Move to day". You can also use the arrows. Change the start time and how long you stay. Tap "Add a stop after this" to put your own stop anywhere.</p>
       </section>` : ""}
 
       <ol class="rope">
         ${list.map((s) => {
           const pl = P[s.place] || {};
           const isDone = done[day.id + ":" + s.id];
+          const plain = s.rest || (s.custom && !P[s.place]);
           return `<li class="stop ${s.rest ? "rest" : ""} ${s.fixed ? "fixed" : ""} ${isDone ? "done" : ""}" data-id="${esc(s.id)}">
             <span class="bead" aria-hidden="true"></span>
             ${ed ? `<div class="edit-top">
@@ -332,20 +373,22 @@
                 ${s.fixed || s.rest ? "" : durSelect(s)}
               </div>`
                  : `<span class="time">${fmt(s.time)}${s.dur ? ` to ${fmt(hhmm(mins(s.time) + s.dur))}` : ""}</span>`}
-            <button class="card" data-open="${esc(s.place)}" data-stop="${esc(s.id)}" ${s.rest || s.custom ? "data-plain" : ""}>
-              ${s.rest || s.custom ? "" : art(s.place)}
+            <button class="card" data-open="${esc(s.place)}" data-stop="${esc(s.id)}" ${plain ? "data-plain" : ""}>
+              ${plain ? "" : art(s.place)}
               <span class="card-body">
                 <span class="card-name">${esc(s.name)}</span>
-                <span class="card-hook">${esc(s.custom ? s.note : (s.rest ? s.note : pl.hook))}</span>
-                ${pl.visit && !s.rest && !s.custom ? `<span class="card-visit">${esc(pl.visit.duration)}, ${esc(pl.visit.ticket.split(".")[0])}</span>` : ""}
-                ${s.note && !s.rest && !s.custom ? `<span class="card-note">${esc(s.note)}</span>` : ""}
+                <span class="card-hook">${esc(plain ? s.note : pl.hook)}</span>
+                ${pl.visit && !plain ? `<span class="card-visit">${esc(pl.visit.duration)}, ${esc(pl.visit.ticket.split(".")[0])}</span>` : ""}
+                ${s.note && !plain ? `<span class="card-note">${esc(s.note)}</span>` : ""}
               </span>
             </button>
             ${ed ? `<div class="edit-row"><span class="tags">${tagHtml(s)}</span>
               <span class="edit-btns">
                 ${s.fixed ? "" : `<button class="mini" data-up="${esc(s.id)}" aria-label="Move up">↑</button><button class="mini" data-down="${esc(s.id)}" aria-label="Move down">↓</button>`}
+                ${s.fixed ? "" : `<button class="link" data-dayto="${esc(s.id)}">Move to day</button>`}
                 ${s.fixed ? "" : `<button class="link" data-remove="${esc(s.id)}">Remove</button>`}
               </span></div>
+              ${dayMenu === s.id ? `<div class="daymenu"><span>Move to</span>${T.days.map((d, i) => i === dayIdx ? "" : `<button class="add" data-moveday="${i}" data-moveid="${esc(s.id)}">${esc(d.label)}</button>`).join("")}<button class="link" data-closemenu>Cancel</button></div>` : ""}
               ${insertAfter === s.id ? insertForm(s) : `<button class="insert" data-insert="${esc(s.id)}">+ Add a stop after this</button>`}` : ""}
             ${warn[s.id] ? `<p class="warn">${warn[s.id].map(esc).join(" ")}</p>` : ""}
           </li>`;
@@ -386,7 +429,7 @@
     </form>`;
   }
   function tagHtml(s) {
-    if (s.custom) return `<span class="tag own">Ours</span>`;
+    if (s.custom) return `<span class="tag own">${s.moved ? "Moved" : "Ours"}</span>`;
     return Object.keys(s.times).map((p) => `<span class="tag t-${p}">${T.plans[p].short}</span>`).join("");
   }
 
@@ -697,6 +740,9 @@
         if (ni < 0 || ni >= list.length || list[ni].fixed) return;
         moveTo(day, id, ni); render(); return;
       }
+      if (b.dataset.dayto) { dayMenu = dayMenu === b.dataset.dayto ? null : b.dataset.dayto; render(); return; }
+      if ("closemenu" in b.dataset) { dayMenu = null; render(); return; }
+      if (b.dataset.moveday) { moveToDay(day, b.dataset.moveid, +b.dataset.moveday); dayMenu = null; render(); window.scrollTo(0, 0); return; }
       if (b.dataset.insert) { insertAfter = b.dataset.insert; render(); const f = document.querySelector("#insertForm input"); if (f) f.focus(); return; }
       if (b.id === "cancelInsert") { insertAfter = null; render(); return; }
       if (b.dataset.add) { st.picks[b.dataset.add] = true; st.removed = (st.removed || []).filter((x) => x !== b.dataset.add); render(); return; }
