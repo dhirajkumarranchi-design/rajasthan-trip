@@ -409,13 +409,13 @@ window.TRIP = {
       name: "Jaipur",
       dates: "15–18 Dec 2026",
       stay: {
-        hotel: "Alsisar Haveli, then Laxmi Palace or Sarang Palace",
+        hotel: "Alsisar Haveli, then Laxmi Palace Heritage Boutique Hotel",
         address: "",
         checkIn: "Alsisar Haveli: arrive early on Tue 15 Dec (room booked from 14 Dec)",
         checkOut: "Fri 18 Dec, before the flight (confirm with the hotel)",
         phone: "",
         bookingRef: "",
-        notes: "15–16 Dec: Alsisar Haveli. 16–18 Dec: both Laxmi Palace Heritage Boutique Hotel and Sarang Palace are booked. Pick one later, then tap Edit details and keep only that hotel."
+        notes: "15–16 Dec: Alsisar Haveli. 16–18 Dec: Laxmi Palace Heritage Boutique Hotel."
       },
       arrival: { mode: "Train", when: "Tue 15 Dec, about 3:20 AM", where: "Jaipur Junction", ref: "" },
       departure: { mode: "Flight", when: "Fri 18 Dec, 8:45 PM", where: "Jaipur Airport (JAI) → Bengaluru. Leave the city by about 6:30 PM.", ref: "" },
@@ -520,7 +520,7 @@ window.TRIP = {
         { id: "p-amber", place: "amber", name: "Amber Fort", note: "About 30–40 min by car. Go early.", times: { R: "08:30", S2: "08:30" } },
         { id: "p-jalmahal", mins: 20, place: "jalmahal", name: "Jal Mahal photo stop", note: "On the way back.", times: { R: "11:45", S2: "11:45" } },
         { id: "p-lunch2", mins: 60, place: "jpfood", name: "Lunch", times: { R: "12:30", S2: "12:30" } },
-        { id: "p-rest2", place: "jpstay", name: "Rest", note: "Move to the hotel you pick for 16 to 18 Dec: Laxmi Palace or Sarang Palace.", times: { R: "14:00", S2: "14:00" }, rest: true },
+        { id: "p-rest2", place: "jpstay", name: "Rest", note: "Move to Laxmi Palace for 16 to 18 Dec.", times: { R: "14:00", S2: "14:00" }, rest: true },
         { id: "p-nahargarh1", place: "nahargarh", name: "Nahargarh Fort at sunset", times: { S2: "16:15" }, closes: "22:00" },
         { id: "p-dinner2", mins: 90, place: "jpfood", name: "Dinner", times: { R: "19:30", S2: "19:30" } }
       ]
