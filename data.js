@@ -166,6 +166,183 @@ window.TRIP = {
       story: "The station building is from the time of the Jodhpur State Railway. The train to Jaisalmer crosses the open Thar desert.",
       feel: ["Get a window seat if you can.", "Watch the land change from scrub to sand dunes."],
       moment: "The first sand dunes from the train window."
+    },
+
+    // ---------- Jaisalmer ----------
+    jsmstay: {
+      name: "Your Jaisalmer stay", photos: "Jaisalmer city view", ll: [26.9157, 70.9083], kind: "stay",
+      hook: "Your base in the golden city. Add the hotel in the City tab.",
+      story: "Jaisalmer is built of yellow sandstone, so the whole town glows gold in the morning and evening light.",
+      feel: ["Go up to the roof at sunrise and look at the fort.", "Have tea slowly. The desert mornings in December are cold."],
+      moment: "The fort turning gold at sunrise."
+    },
+    jsmfood: {
+      name: "Rooftop café with a fort view", photos: "Jaisalmer Fort rooftop", ll: [26.9124, 70.9126], kind: "food",
+      hook: "Slow food under the golden walls.",
+      story: "Many old houses in and around the fort have rooftop cafés. From the roofs you see the fort walls and the town below.",
+      feel: ["Pick a table that faces the fort walls.", "Try ker sangri, a dish of desert beans and berries, or dal baati churma."],
+      moment: "When the walls turn gold in the late light."
+    },
+    jsmfort: {
+      name: "Jaisalmer Fort (Sonar Qila)", photos: "Jaisalmer Fort", wiki: "Jaisalmer_Fort", ll: [26.9124, 70.9126], kind: "heritage",
+      visit: { best: "Morning, before the sun gets strong", ticket: "Free to walk in. The Fort Palace Museum has a ticket.", hours: "9 AM – 5 PM (travel listings)", duration: "1.5–2 h" },
+      hook: "A golden fort where people still live, shop and pray.",
+      story: "Rawal Jaisal, a Bhati Rajput ruler, founded the fort in 1156 on Trikuta Hill. It stood on the camel caravan routes between India, Persia and Central Asia, and the trade made the city rich.",
+      why: "It is one of the very few 'living forts' in the world: families still live inside its walls. It is part of the Hill Forts of Rajasthan, a UNESCO World Heritage Site.",
+      feel: ["Walk up through the four big gates, Akhai Pol to Hawa Pol.", "Get lost in the narrow lanes. Look at the carved balconies over your head.", "Stand on the ramparts and look over the town to the desert.", "See the royal rooms in the Fort Palace Museum."],
+      moment: "The view from the ramparts over the gold town.",
+      fun: "When the sun is low, the yellow stone makes the fort look like a sandcastle. That is why it is called Sonar Qila, the Golden Fort."
+    },
+    jsmjain: {
+      name: "Jain temples in the fort", photos: "Jain temples Jaisalmer Fort", ll: [26.9128, 70.9122], kind: "heritage",
+      visit: { best: "Early, soon after 8 AM", ticket: "Small fee and camera fee at the gate", hours: "8 AM – 12 noon (Incredible India)", duration: "45 min – 1 h" },
+      hook: "Seven temples of carved yellow stone, as fine as lace.",
+      story: "The seven Jain temples inside the fort were built between the 12th and 15th centuries. A legend says a Jain merchant, Sheth Tharu Shah, started them after Lord Mahavira told him to in a dream.",
+      why: "Jain merchants paid for much of Jaisalmer's beauty. The carving here is some of the finest in Rajasthan.",
+      feel: ["Leave shoes and leather items at the door.", "Look up at the ceilings: every part is carved.", "Find the many small figures of dancers and musicians on the pillars."],
+      moment: "Morning light on the carved pillars, before the crowds."
+    },
+    sam: {
+      name: "Sam Sand Dunes", photos: "Sam Sand Dunes Jaisalmer", wiki: "Sam_Sand_Dunes", ll: [26.8293, 70.5133], kind: "nature",
+      visit: { best: "Late afternoon, for sunset", ticket: "Camel rides are paid on the spot. Agree the price first.", hours: "Open all day", duration: "3–3.5 h with the drive" },
+      hook: "Real Thar desert: soft dunes, camels and a big red sunset.",
+      story: "Sam is about 40 km west of Jaisalmer, near the edge of the Desert National Park. Here the scrub ends and the wind makes long, moving dunes.",
+      feel: ["Take a short camel ride over the dunes.", "Walk a little way from the crowd and sit in the sand.", "Watch the colours of the sky change after the sun goes down.", "Listen to the folk music at the camps nearby."],
+      moment: "The last minutes of sunset, when the sand turns red.",
+      fun: "The desert gets cold quickly after sunset. Carry a warm layer."
+    },
+    badabagh: {
+      name: "Bada Bagh", photos: "Bada Bagh Jaisalmer", wiki: "Bada_Bagh", ll: [26.9573, 70.8879], kind: "heritage",
+      visit: { best: "Sunrise", ticket: "Small fee at the gate", hours: "8 AM – 6 PM (travel listings)", duration: "45 min – 1 h" },
+      hook: "Rows of royal cenotaphs on a quiet hill.",
+      story: "Bada Bagh is a garden with chhatris (memorial pavilions) for the rulers of Jaisalmer, built from the 1500s onwards.",
+      feel: ["Walk between the domes and look at the carved ceilings.", "Look out at the wind turbines on the ridge, old and new side by side."],
+      moment: "Soft early light on the domes."
+    },
+    gadisar: {
+      name: "Gadisar Lake", photos: "Gadisar Lake Jaisalmer", wiki: "Gadisar_Lake", ll: [26.9076, 70.9273], kind: "nature",
+      visit: { best: "Early morning, when it is calm", ticket: "Free. Boat rides are paid.", hours: "8 AM – 6 PM (travel listings)", duration: "45 min – 1 h" },
+      hook: "A calm desert lake with stone pavilions on the water.",
+      story: "Maharawal Gadsi Singh had this lake built in the 14th century. For hundreds of years it was the town's water supply in the desert.",
+      feel: ["Walk in through the carved Tilon ki Pol gate.", "Take a slow boat ride between the pavilions.", "Feed the catfish and watch the birds on the water."],
+      moment: "The still water in the morning, with the reflections of the pavilions."
+    },
+    patwon: {
+      name: "Patwon ki Haveli", photos: "Patwon ki Haveli", wiki: "Patwon_Ki_Haveli", ll: [26.9177, 70.9157], kind: "heritage",
+      visit: { best: "Late morning", ticket: "Ticket at the gate", hours: "9 AM – 5 PM (travel listings)", duration: "1 h" },
+      hook: "Five merchant homes covered in stone carving.",
+      story: "A rich trader, Guman Chand Patwa, started the first of these five houses in 1805, one for each of his sons. The work took about 50 years.",
+      why: "It shows how Jaisalmer's merchants lived when the caravan trade made them rich: mirror work, painted walls and stone carved like wood.",
+      feel: ["Look at the facade from the lane first. Count the balconies.", "Go up to the roof for a view of the fort.", "See the old rooms, clothes and tools inside the museum part."],
+      moment: "Standing in the lane, looking up at the carved front."
+    },
+    jsmstation: {
+      name: "Jaisalmer station", photos: "Jaisalmer railway station", ll: [26.9186, 70.9330], kind: "travel",
+      hook: "The overnight train to the pink city.",
+      story: "The train leaves the desert in the evening and reaches Jaipur before dawn.",
+      feel: ["Carry dinner and water for the train.", "Set an alarm. The train reaches Jaipur at about 3:20 AM."],
+      moment: "Last look at the golden fort as the train leaves."
+    },
+
+    // ---------- Jaipur ----------
+    jpstation: {
+      name: "Jaipur Junction", photos: "Jaipur Junction railway station", ll: [26.9196, 75.7878], kind: "travel",
+      hook: "Arrive in the pink city in the dark, then sleep.",
+      story: "Jaipur Junction is the main station of the city. The old walled city is about 15 minutes away by car.",
+      feel: ["Book a cab before you get off, or take a prepaid one.", "Go straight to the hotel and sleep."],
+      moment: "Quiet streets before dawn."
+    },
+    jpstay: {
+      name: "Your Jaipur hotel", photos: "Jaipur pink city", ll: [26.9124, 75.7873], kind: "stay",
+      hook: "Rest first. Jaipur can wait until after lunch.",
+      story: "Jaipur was founded in 1727 by Maharaja Sawai Jai Singh II. It was one of the first planned cities in India, with a grid of wide streets.",
+      feel: ["Sleep in after the night train.", "Have a slow breakfast."],
+      moment: "Waking up late with nothing to rush for."
+    },
+    jpfood: {
+      name: "Lunch or dinner in the old city", photos: "Jaipur restaurant", ll: [26.9208, 75.8227], kind: "food",
+      hook: "Rajasthani food after a slow morning.",
+      story: "Jaipur's kitchens mix royal Rajput food with street snacks from the old bazaars.",
+      feel: ["Try dal baati churma or a Rajasthani thali.", "End with a glass of lassi or a sweet."],
+      moment: "The first bite of hot baati with ghee."
+    },
+    albert: {
+      name: "Albert Hall Museum", photos: "Albert Hall Museum Jaipur", wiki: "Albert_Hall_Museum", ll: [26.9116, 75.8195], kind: "heritage",
+      visit: { best: "Late afternoon, then see it lit after dark", ticket: "Ticket at the gate", hours: "9 AM – 8 PM (2026 listing)", duration: "1–1.5 h" },
+      hook: "An Indo-Saracenic palace of a museum that glows at night.",
+      story: "The Prince of Wales laid the foundation stone in 1876. Samuel Swinton Jacob designed it, and it opened as a museum in 1887.",
+      why: "It is the oldest museum in Rajasthan. It mixes Indian and European styles, and it has a real Egyptian mummy.",
+      feel: ["See the Egyptian mummy and the old carpets.", "Walk in Ram Niwas Garden around the building.", "Stay until dark, when the building is lit."],
+      moment: "Just after sunset, when the lights come on."
+    },
+    amber: {
+      name: "Amber Fort", photos: "Amber Fort", wiki: "Amer_Fort", ll: [26.9855, 75.8513], kind: "heritage",
+      visit: { best: "As early as you can, before the crowds", ticket: "Ticket at the gate", hours: "From early morning. 2026 listings vary.", duration: "2.5–3 h" },
+      hook: "A hilltop palace of mirrors and courtyards above a lake.",
+      story: "Raja Man Singh I began the palace in 1592. Amber was the capital of the Kachhwaha rulers until Jai Singh II moved to the new city of Jaipur in 1727.",
+      why: "It mixes Rajput and Mughal styles. It is part of the Hill Forts of Rajasthan, a UNESCO World Heritage Site.",
+      feel: ["Walk up through Suraj Pol, the sun gate.", "Stand inside Sheesh Mahal, the mirror palace. The small mirrors shine with very little light.", "Look down from the windows at Maota Lake and the garden.", "Find the Ganesh Pol gate with its painted arch."],
+      moment: "The first sight of the fort walls on the hill from the road."
+    },
+    jalmahal: {
+      name: "Jal Mahal", photos: "Jal Mahal Jaipur", wiki: "Jal_Mahal", ll: [26.9535, 75.8463], kind: "street",
+      visit: { best: "On the way back from Amber", ticket: "Free. You see it from the lakeside path.", hours: "Seen from the promenade", duration: "20 min" },
+      hook: "A palace that seems to float on a lake.",
+      story: "Jal Mahal stands in Man Sagar Lake. When the lake is full, its lower floors are under water.",
+      feel: ["Walk a short way along the lakeside path.", "Take a photo with the Aravalli hills behind."],
+      moment: "A calm lake with the palace reflected in it."
+    },
+    citypalace: {
+      name: "City Palace", photos: "City Palace Jaipur", wiki: "City_Palace,_Jaipur", ll: [26.9258, 75.8237], kind: "heritage",
+      visit: { best: "At opening, 9:30 AM", ticket: "Ticket at the gate", hours: "9:30 AM – 6:30 PM, last ticket 6 PM (2026 listing)", duration: "1.5–2 h" },
+      hook: "The royal home at the heart of the pink city.",
+      story: "Sawai Jai Singh II began the palace when he founded Jaipur in 1727. The royal family still lives in Chandra Mahal, one part of it.",
+      why: "It shows how the city was planned around the king. The courtyards mix Rajput, Mughal and European ideas.",
+      feel: ["Find the four painted gates of Pritam Niwas Chowk. The peacock gate is the most famous.", "See the two huge silver urns in Diwan-i-Khas.", "Look at the royal clothes and arms in the museum rooms."],
+      moment: "Standing in front of the peacock gate.",
+      fun: "The silver urns carried Ganges water for the Maharaja on a trip to England in 1902."
+    },
+    jantar: {
+      name: "Jantar Mantar", photos: "Jantar Mantar Jaipur", wiki: "Jantar_Mantar,_Jaipur", ll: [26.9248, 75.8246], kind: "heritage",
+      visit: { best: "Late morning, on a sunny day", ticket: "Ticket at the gate", hours: "9 AM – 7 PM (2026 listing)", duration: "1 h" },
+      hook: "Giant stone instruments that read the sky.",
+      story: "Sawai Jai Singh II, a king who loved astronomy, built this observatory. It was finished in 1734.",
+      why: "It is a UNESCO World Heritage Site. The instruments still work, using only stone, sun and shadow.",
+      feel: ["Watch the shadow move on the big sundial, the Samrat Yantra.", "Take a guide or audio guide. The instruments make sense once someone explains them."],
+      moment: "Seeing the time read from a shadow.",
+      fun: "The big sundial is about 27 m tall. Its shadow tells the local time to about 2 seconds."
+    },
+    hawamahal: {
+      name: "Hawa Mahal", photos: "Hawa Mahal", wiki: "Hawa_Mahal", ll: [26.9239, 75.8267], kind: "heritage",
+      visit: { best: "Afternoon from inside, morning for the front", ticket: "Ticket at the gate", hours: "9 AM – 6:30 PM (2026 listing)", duration: "45 min" },
+      hook: "The palace of winds, with hundreds of small windows.",
+      story: "Maharaja Sawai Pratap Singh built Hawa Mahal in 1799. The royal women could watch the street through the small windows without being seen.",
+      why: "It is the picture most people know of Jaipur. The windows also let cool air move through the building.",
+      feel: ["See the front from across the road first.", "Go up inside to the top floors and look down at the street.", "Feel the breeze come through the small windows."],
+      moment: "Looking out of a small window at the busy street below."
+    },
+    bapu: {
+      name: "Bapu Bazaar", photos: "Bapu Bazaar Jaipur", ll: [26.9166, 75.8188], kind: "street",
+      visit: { best: "Early evening", ticket: "Free", hours: "Shops open from late morning till evening", duration: "1 h" },
+      hook: "Pink arcades full of textiles and mojaris.",
+      story: "The bazaar runs inside the old city wall. Its shops sell block-printed cloth, quilts, leather shoes and gifts.",
+      feel: ["Look for block-printed bedcovers and quilts.", "Try on a pair of mojaris.", "Bargain with a smile."],
+      moment: "When the shop lights come on in the evening."
+    },
+    nahargarh: {
+      name: "Nahargarh Fort", photos: "Nahargarh Fort", wiki: "Nahargarh_Fort", ll: [26.9373, 75.8155], kind: "heritage",
+      visit: { best: "Late morning, or for sunset", ticket: "Ticket at the gate", hours: "10 AM – 10 PM (2026 listing)", duration: "1.5–2 h" },
+      hook: "The best view over the whole pink city.",
+      story: "Sawai Jai Singh II built Nahargarh in 1734 on the ridge above Jaipur, to guard the city.",
+      feel: ["Look out from the walls over the whole city.", "See Madhavendra Bhawan, a set of matching rooms for the queens.", "Have a cold drink at the café on the walls."],
+      moment: "The wide view over Jaipur from the walls."
+    },
+    jpairport: {
+      name: "Jaipur Airport", photos: "Jaipur International Airport", ll: [26.8242, 75.8122], kind: "travel",
+      hook: "Home to Bengaluru.",
+      story: "The airport is in Sanganer, south of the city. Allow about 45 minutes from the old city in the evening traffic.",
+      feel: ["Keep the flight time in mind: 8:45 PM.", "Buy last snacks or sweets at the airport if you forgot any."],
+      moment: "Looking back at the lights of the pink city."
     }
   },
 
@@ -214,8 +391,40 @@ window.TRIP = {
         "On Sat, book one cab from checkout to the station. Keep bags in it."
       ]
     },
-    { id: "jaisalmer", name: "Jaisalmer", dates: "From 12 Dec", pending: true },
-    { id: "jaipur", name: "Jaipur", dates: "Later", pending: true }
+    {
+      id: "jaisalmer",
+      name: "Jaisalmer",
+      dates: "12–14 Dec 2026",
+      stay: { hotel: "", address: "", checkIn: "", checkOut: "", phone: "", bookingRef: "", notes: "" },
+      arrival: { mode: "Train", when: "Sat 12 Dec, about 8:30 PM", where: "Jaisalmer station", ref: "" },
+      departure: { mode: "Train", when: "Mon 14 Dec, 5:00 PM", where: "Jaisalmer → Jaipur. Reach station by 4:30 PM.", ref: "" },
+      tips: [
+        "Desert nights in December are cold. Carry a warm layer to the dunes.",
+        "The Jain temples are open in the morning only, so go there first.",
+        "Agree the price of a camel ride or jeep before you start."
+      ]
+    },
+    {
+      id: "jaipur",
+      name: "Jaipur",
+      dates: "15–18 Dec 2026",
+      stay: {
+        hotel: "Alsisar Haveli, then Laxmi Palace or Sarang Palace",
+        address: "",
+        checkIn: "Alsisar Haveli: arrive early on Tue 15 Dec (room booked from 14 Dec)",
+        checkOut: "Fri 18 Dec, before the flight (confirm with the hotel)",
+        phone: "",
+        bookingRef: "",
+        notes: "15–16 Dec: Alsisar Haveli. 16–18 Dec: both Laxmi Palace Heritage Boutique Hotel and Sarang Palace are booked. Pick one later, then tap Edit details and keep only that hotel."
+      },
+      arrival: { mode: "Train", when: "Tue 15 Dec, about 3:20 AM", where: "Jaipur Junction", ref: "" },
+      departure: { mode: "Flight", when: "Fri 18 Dec, 8:45 PM", where: "Jaipur Airport (JAI) → Bengaluru. Leave the city by about 6:30 PM.", ref: "" },
+      tips: [
+        "City Palace, Jantar Mantar and Hawa Mahal are a short walk apart in the old city.",
+        "Go to Amber Fort early. It gets crowded by late morning.",
+        "Bargain in the bazaars. Fixed-price shops cost more but are easier."
+      ]
+    }
   ],
 
   // ---------- Days and stops ----------
@@ -263,6 +472,82 @@ window.TRIP = {
         { id: "gypsy", mins: 75, place: "lunch", name: "Thali lunch at Gypsy", times: { R: "12:00", S2: "12:00" } },
         { id: "snacks", mins: 30, place: "snacks", name: "Snacks for the train", times: { R: "13:30", S2: "13:30" } },
         { id: "station", place: "station", name: "Train to Jaisalmer, 2:50 PM", note: "Reach the station by 2:15 PM.", times: { R: "14:15", S2: "14:15" }, fixed: true }
+      ]
+    },
+    {
+      id: "d4", city: "jaisalmer", label: "Sun 13 Dec", date: "2026-12-13",
+      mood: "The golden fort in the cool morning, the dunes at sunset.",
+      stops: [
+        { id: "j-bfast1", mins: 45, place: "jsmstay", name: "Breakfast", note: "You arrived late last night. No rush.", times: { R: "08:00", S2: "07:45" } },
+        { id: "j-jain", place: "jsmjain", name: "Jain temples in the fort", note: "Open 8 AM to noon only, so go first.", times: { R: "08:45", S2: "08:30" }, closes: "12:00" },
+        { id: "j-fort", place: "jsmfort", name: "Jaisalmer Fort lanes and ramparts", times: { R: "10:00", S2: "09:45" }, closes: "17:00" },
+        { id: "j-lunch1", mins: 60, place: "jsmfood", name: "Lunch on a rooftop", note: "A café with a fort view.", times: { R: "12:00", S2: "12:00" } },
+        { id: "j-rest1", place: "jsmstay", name: "Rest", note: "Sleep or sit in the sun before the evening out.", times: { R: "13:15", S2: "13:15" }, rest: true },
+        { id: "j-patwon1", place: "patwon", name: "Patwon ki Haveli", note: "Moves here from Monday in this plan.", times: { S2: "14:00" }, closes: "17:00" },
+        { id: "j-sam", place: "sam", name: "Sam Sand Dunes for sunset", note: "About 1 hour by car each way. Camel ride, sunset, then back.", times: { R: "15:30", S2: "15:30" } },
+        { id: "j-dinner1", mins: 90, place: "jsmfood", name: "Dinner", note: "Or folk music and dinner at a dune camp, if you book one.", times: { R: "19:30", S2: "19:30" } }
+      ]
+    },
+    {
+      id: "d5", city: "jaisalmer", label: "Mon 14 Dec", date: "2026-12-14",
+      mood: "A slow lake morning, one carved haveli, then the night train.",
+      stops: [
+        { id: "j-badabagh", place: "badabagh", name: "Bada Bagh cenotaphs", note: "Optional early outing. About 15 min by car.", times: { S2: "08:00" }, closes: "18:00" },
+        { id: "j-bfast2", mins: 45, place: "jsmstay", name: "Slow breakfast", times: { R: "08:30", S2: "09:15" } },
+        { id: "j-gadisar", place: "gadisar", name: "Gadisar Lake", note: "Take a short boat ride.", times: { R: "09:30", S2: "10:15" }, closes: "18:00" },
+        { id: "j-patwon", place: "patwon", name: "Patwon ki Haveli", times: { R: "11:00" }, closes: "17:00" },
+        { id: "j-lunch2", mins: 60, place: "jsmfood", name: "Lunch", times: { R: "12:30", S2: "12:00" } },
+        { id: "j-rest2", place: "jsmstay", name: "Pack and rest", note: "Buy dinner and water for the train.", times: { R: "13:45", S2: "13:15" }, rest: true },
+        { id: "j-train", place: "jsmstation", name: "Train to Jaipur, 5:00 PM", note: "Reach the station by 4:30 PM. Arrives about 3:20 AM.", times: { R: "16:30", S2: "16:30" }, fixed: true }
+      ]
+    },
+    {
+      id: "d6", city: "jaipur", label: "Tue 15 Dec", date: "2026-12-15",
+      mood: "Arrive before dawn, sleep, and meet the pink city in the evening.",
+      stops: [
+        { id: "p-arrive", mins: 45, place: "jpstation", name: "Arrive in Jaipur, 3:20 AM", note: "Cab straight to the hotel.", times: { R: "03:20", S2: "03:20" } },
+        { id: "p-sleep", place: "jpstay", name: "Sleep in", note: "Nothing planned before lunch.", times: { R: "04:15", S2: "04:15" }, rest: true },
+        { id: "p-lunch1", mins: 75, place: "jpfood", name: "Late lunch", times: { R: "13:00", S2: "13:00" } },
+        { id: "p-albert", place: "albert", name: "Albert Hall Museum, then the lights", note: "Stay until it is lit after dark.", times: { R: "16:30", S2: "16:30" }, closes: "20:00" },
+        { id: "p-dinner1", mins: 90, place: "jpfood", name: "Dinner", times: { R: "19:30", S2: "19:30" } }
+      ]
+    },
+    {
+      id: "d7", city: "jaipur", label: "Wed 16 Dec", date: "2026-12-16",
+      mood: "The mirror palace on the hill, then a lazy afternoon.",
+      stops: [
+        { id: "p-bfast2", mins: 45, place: "jpstay", name: "Early breakfast", times: { R: "07:30", S2: "07:30" } },
+        { id: "p-amber", place: "amber", name: "Amber Fort", note: "About 30–40 min by car. Go early.", times: { R: "08:30", S2: "08:30" } },
+        { id: "p-jalmahal", mins: 20, place: "jalmahal", name: "Jal Mahal photo stop", note: "On the way back.", times: { R: "11:45", S2: "11:45" } },
+        { id: "p-lunch2", mins: 60, place: "jpfood", name: "Lunch", times: { R: "12:30", S2: "12:30" } },
+        { id: "p-rest2", place: "jpstay", name: "Rest", note: "Move to the hotel you pick for 16 to 18 Dec: Laxmi Palace or Sarang Palace.", times: { R: "14:00", S2: "14:00" }, rest: true },
+        { id: "p-nahargarh1", place: "nahargarh", name: "Nahargarh Fort at sunset", times: { S2: "16:15" }, closes: "22:00" },
+        { id: "p-dinner2", mins: 90, place: "jpfood", name: "Dinner", times: { R: "19:30", S2: "19:30" } }
+      ]
+    },
+    {
+      id: "d8", city: "jaipur", label: "Thu 17 Dec", date: "2026-12-17",
+      mood: "The old city on foot: the king's home, his stone clocks and the palace of winds.",
+      stops: [
+        { id: "p-bfast3", mins: 45, place: "jpstay", name: "Breakfast", times: { R: "08:30", S2: "08:30" } },
+        { id: "p-citypalace", place: "citypalace", name: "City Palace", times: { R: "09:30", S2: "09:30" }, closes: "18:30" },
+        { id: "p-jantar", place: "jantar", name: "Jantar Mantar", note: "Next door to City Palace.", times: { R: "11:45", S2: "11:45" }, closes: "19:00" },
+        { id: "p-lunch3", mins: 60, place: "jpfood", name: "Lunch", times: { R: "13:00", S2: "13:00" } },
+        { id: "p-rest3", place: "jpstay", name: "Rest", times: { R: "14:15", S2: "14:15" }, rest: true },
+        { id: "p-hawa", place: "hawamahal", name: "Hawa Mahal", note: "A short walk from Jantar Mantar.", times: { R: "16:00", S2: "16:00" }, closes: "18:30" },
+        { id: "p-bapu", place: "bapu", name: "Bapu Bazaar shopping", times: { S2: "17:00" } },
+        { id: "p-dinner3", mins: 90, place: "jpfood", name: "Dinner", times: { R: "19:30", S2: "19:30" } }
+      ]
+    },
+    {
+      id: "d9", city: "jaipur", label: "Fri 18 Dec", date: "2026-12-18",
+      mood: "One last view over the pink city, then home.",
+      stops: [
+        { id: "p-bfast4", mins: 60, place: "jpstay", name: "Slow breakfast and pack", note: "Check out. Leave bags at the hotel or in a booked cab.", times: { R: "08:30", S2: "08:30" } },
+        { id: "p-nahargarh", place: "nahargarh", name: "Nahargarh Fort", note: "Optional. The best view over Jaipur.", times: { R: "10:30" }, closes: "22:00" },
+        { id: "p-lunch4", mins: 75, place: "jpfood", name: "Last Rajasthani lunch", times: { R: "13:00", S2: "13:00" } },
+        { id: "p-rest4", place: "jpstay", name: "Slow afternoon", note: "Café, hotel lobby or last small shopping.", times: { R: "14:30", S2: "14:30" }, rest: true },
+        { id: "p-airport", place: "jpairport", name: "Leave for the airport", note: "Flight to Bengaluru at 8:45 PM.", times: { R: "18:30", S2: "18:30" }, fixed: true }
       ]
     }
   ]
