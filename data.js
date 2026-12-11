@@ -363,7 +363,7 @@ window.TRIP = {
         notes: "Clock Tower and Sardar Market: 5 min walk. Toorji stepwell: 3 min walk. Fort: about 15 min walk or a short auto ride."
       },
       arrival: { mode: "Flight", when: "Thu 10 Dec, 9:30 AM", where: "Jodhpur Airport (JDH), about 20 min to hotel", ref: "" },
-      departure: { mode: "Train", when: "Sat 12 Dec, 2:50 PM", where: "Jodhpur Junction → Jaisalmer. Reach station by 2:15 PM.", ref: "" },
+      departure: { mode: "Train 20486, Sabarmati–Jaisalmer SF Express", when: "Sat 12 Dec, 2:50 PM", where: "Jodhpur Junction → Jaisalmer, arrives 8:30 PM. Reach the station by 2:15 PM.", ref: "", live: { label: "Live train status", url: "https://www.ixigo.com/trains/20486/running-status" } },
       guide: {
         eat: [
           ["Makhaniya lassi", "Shri Mishrilal Hotel, Clock Tower"],
@@ -396,8 +396,8 @@ window.TRIP = {
       name: "Jaisalmer",
       dates: "12–14 Dec 2026",
       stay: { hotel: "", address: "", checkIn: "", checkOut: "", phone: "", bookingRef: "", notes: "" },
-      arrival: { mode: "Train", when: "Sat 12 Dec, about 8:30 PM", where: "Jaisalmer station", ref: "" },
-      departure: { mode: "Train", when: "Mon 14 Dec, 5:00 PM", where: "Jaisalmer → Jaipur. Reach station by 4:30 PM.", ref: "" },
+      arrival: { mode: "Train 20486, Sabarmati–Jaisalmer SF Express", when: "Sat 12 Dec, 8:30 PM", where: "Jaisalmer station (last stop)", ref: "", live: { label: "Live train status", url: "https://www.ixigo.com/trains/20486/running-status" } },
+      departure: { mode: "Train 12250, Swarna Nagari Express", when: "Mon 14 Dec, 5:00 PM", where: "Jaisalmer → Jaipur, arrives Tue 3:20 AM. Reach the station by 4:30 PM.", ref: "", live: { label: "Live train status", url: "https://www.ixigo.com/trains/12250/running-status" } },
       tips: [
         "Desert nights in December are cold. Carry a warm layer to the dunes.",
         "The Jain temples are open in the morning only, so go there first.",
@@ -411,14 +411,14 @@ window.TRIP = {
       stay: {
         hotel: "Alsisar Haveli, then Laxmi Palace Heritage Boutique Hotel",
         address: "",
-        checkIn: "Alsisar Haveli: arrive early on Tue 15 Dec (room booked from 14 Dec)",
-        checkOut: "Fri 18 Dec, before the flight (confirm with the hotel)",
+        checkIn: "Alsisar Haveli: room booked from 14 Dec, so you can go in when you arrive at about 4 AM (confirm with the hotel). Laxmi Palace: from 2 PM on Wed 16 Dec (hotel listing).",
+        checkOut: "Alsisar Haveli: Wed 16 Dec, 12 PM. Laxmi Palace: Fri 18 Dec, 12 PM. Ask to keep your bags until you leave for the flight. (Times from hotel listings; confirm with each hotel.)",
         phone: "",
         bookingRef: "",
-        notes: "15–16 Dec: Alsisar Haveli. 16–18 Dec: Laxmi Palace Heritage Boutique Hotel."
+        notes: "15–16 Dec: Alsisar Haveli. 16–18 Dec: Laxmi Palace Heritage Boutique Hotel, D-194/B Jagdish Marg, Bani Park, near Sindhi Camp bus stand."
       },
-      arrival: { mode: "Train", when: "Tue 15 Dec, about 3:20 AM", where: "Jaipur Junction", ref: "" },
-      departure: { mode: "Flight", when: "Fri 18 Dec, 8:45 PM", where: "Jaipur Airport (JAI) → Bengaluru. Leave the city by about 6:30 PM.", ref: "" },
+      arrival: { mode: "Train 12250, Swarna Nagari Express", when: "Tue 15 Dec, 3:20 AM", where: "Jaipur Junction. The train stops for 10 minutes and goes on to Delhi, so be ready.", ref: "", live: { label: "Live train status", url: "https://www.ixigo.com/trains/12250/running-status" } },
+      departure: { mode: "Flight IX 2069, Air India Express", when: "Fri 18 Dec, 8:45 PM", where: "Jaipur Airport (JAI) → Bengaluru, lands 11:10 PM. Leave the city by about 6:30 PM.", ref: "", live: { label: "Live flight status", url: "https://www.flightstats.com/v2/flight-tracker/IX/2069" } },
       tips: [
         "City Palace, Jantar Mantar and Hawa Mahal are a short walk apart in the old city.",
         "Go to Amber Fort early. It gets crowded by late morning.",
@@ -471,7 +471,7 @@ window.TRIP = {
         { id: "umaid", place: "umaid", name: "Umaid Bhawan Palace Museum", note: "Keep bags in a booked cab.", times: { R: "10:00", S2: "10:00" }, closes: "17:00" },
         { id: "gypsy", mins: 75, place: "lunch", name: "Thali lunch at Gypsy", times: { R: "12:00", S2: "12:00" } },
         { id: "snacks", mins: 30, place: "snacks", name: "Snacks for the train", times: { R: "13:30", S2: "13:30" } },
-        { id: "station", place: "station", name: "Train to Jaisalmer, 2:50 PM", note: "Reach the station by 2:15 PM.", times: { R: "14:15", S2: "14:15" }, fixed: true }
+        { id: "station", place: "station", name: "Train 20486 to Jaisalmer, 2:50 PM", note: "Reach the station by 2:15 PM. Arrives 8:30 PM. Live status is in the City tab.", times: { R: "14:15", S2: "14:15" }, fixed: true }
       ]
     },
     {
@@ -498,14 +498,14 @@ window.TRIP = {
         { id: "j-patwon", place: "patwon", name: "Patwon ki Haveli", times: { R: "11:00" }, closes: "17:00" },
         { id: "j-lunch2", mins: 60, place: "jsmfood", name: "Lunch", times: { R: "12:30", S2: "12:00" } },
         { id: "j-rest2", place: "jsmstay", name: "Pack and rest", note: "Buy dinner and water for the train.", times: { R: "13:45", S2: "13:15" }, rest: true },
-        { id: "j-train", place: "jsmstation", name: "Train to Jaipur, 5:00 PM", note: "Reach the station by 4:30 PM. Arrives about 3:20 AM.", times: { R: "16:30", S2: "16:30" }, fixed: true }
+        { id: "j-train", place: "jsmstation", name: "Train 12250 to Jaipur, 5:00 PM", note: "Swarna Nagari Express. Reach the station by 4:30 PM. Arrives 3:20 AM. Live status is in the City tab.", times: { R: "16:30", S2: "16:30" }, fixed: true }
       ]
     },
     {
       id: "d6", city: "jaipur", label: "Tue 15 Dec", date: "2026-12-15",
       mood: "Arrive before dawn, sleep, and meet the pink city in the evening.",
       stops: [
-        { id: "p-arrive", mins: 45, place: "jpstation", name: "Arrive in Jaipur, 3:20 AM", note: "Cab straight to the hotel.", times: { R: "03:20", S2: "03:20" } },
+        { id: "p-arrive", mins: 45, place: "jpstation", name: "Arrive in Jaipur, 3:20 AM", note: "Train 12250 stops only 10 minutes. Cab straight to Alsisar Haveli.", times: { R: "03:20", S2: "03:20" } },
         { id: "p-sleep", place: "jpstay", name: "Sleep in", note: "Nothing planned before lunch.", times: { R: "04:15", S2: "04:15" }, rest: true },
         { id: "p-lunch1", mins: 75, place: "jpfood", name: "Late lunch", times: { R: "13:00", S2: "13:00" } },
         { id: "p-albert", place: "albert", name: "Albert Hall Museum, then the lights", note: "Stay until it is lit after dark.", times: { R: "16:30", S2: "16:30" }, closes: "20:00" },
@@ -516,11 +516,11 @@ window.TRIP = {
       id: "d7", city: "jaipur", label: "Wed 16 Dec", date: "2026-12-16",
       mood: "The mirror palace on the hill, then a lazy afternoon.",
       stops: [
-        { id: "p-bfast2", mins: 45, place: "jpstay", name: "Early breakfast", times: { R: "07:30", S2: "07:30" } },
+        { id: "p-bfast2", mins: 45, place: "jpstay", name: "Early breakfast", note: "Alsisar Haveli check-out is at 12 PM. Pack first and leave bags at reception.", times: { R: "07:30", S2: "07:30" } },
         { id: "p-amber", place: "amber", name: "Amber Fort", note: "About 30–40 min by car. Go early.", times: { R: "08:30", S2: "08:30" } },
         { id: "p-jalmahal", mins: 20, place: "jalmahal", name: "Jal Mahal photo stop", note: "On the way back.", times: { R: "11:45", S2: "11:45" } },
         { id: "p-lunch2", mins: 60, place: "jpfood", name: "Lunch", times: { R: "12:30", S2: "12:30" } },
-        { id: "p-rest2", place: "jpstay", name: "Rest", note: "Move to Laxmi Palace for 16 to 18 Dec.", times: { R: "14:00", S2: "14:00" }, rest: true },
+        { id: "p-rest2", place: "jpstay", name: "Rest", note: "Move to Laxmi Palace. Check-in from 2 PM.", times: { R: "14:00", S2: "14:00" }, rest: true },
         { id: "p-nahargarh1", place: "nahargarh", name: "Nahargarh Fort at sunset", times: { S2: "16:15" }, closes: "22:00" },
         { id: "p-dinner2", mins: 90, place: "jpfood", name: "Dinner", times: { R: "19:30", S2: "19:30" } }
       ]
@@ -543,11 +543,11 @@ window.TRIP = {
       id: "d9", city: "jaipur", label: "Fri 18 Dec", date: "2026-12-18",
       mood: "One last view over the pink city, then home.",
       stops: [
-        { id: "p-bfast4", mins: 60, place: "jpstay", name: "Slow breakfast and pack", note: "Check out. Leave bags at the hotel or in a booked cab.", times: { R: "08:30", S2: "08:30" } },
+        { id: "p-bfast4", mins: 60, place: "jpstay", name: "Slow breakfast and pack", note: "Check out by 12 PM. Ask Laxmi Palace to keep your bags until evening.", times: { R: "08:30", S2: "08:30" } },
         { id: "p-nahargarh", place: "nahargarh", name: "Nahargarh Fort", note: "Optional. The best view over Jaipur.", times: { R: "10:30" }, closes: "22:00" },
         { id: "p-lunch4", mins: 75, place: "jpfood", name: "Last Rajasthani lunch", times: { R: "13:00", S2: "13:00" } },
         { id: "p-rest4", place: "jpstay", name: "Slow afternoon", note: "Café, hotel lobby or last small shopping.", times: { R: "14:30", S2: "14:30" }, rest: true },
-        { id: "p-airport", place: "jpairport", name: "Leave for the airport", note: "Flight to Bengaluru at 8:45 PM.", times: { R: "18:30", S2: "18:30" }, fixed: true }
+        { id: "p-airport", place: "jpairport", name: "Leave for the airport", note: "Flight IX 2069 at 8:45 PM. Live status is in the City tab.", times: { R: "18:30", S2: "18:30" }, fixed: true }
       ]
     }
   ]

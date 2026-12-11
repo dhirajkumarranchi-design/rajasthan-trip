@@ -553,6 +553,10 @@
     if (path in o) return o[path];
     return path.split(".").reduce((a, k) => (a ? a[k] : ""), c) || "";
   }
+  function liveLink(leg) {
+    if (!leg || !leg.live || !/^https:\/\//.test(leg.live.url)) return "";
+    return `<a class="live" href="${esc(leg.live.url)}" target="_blank" rel="noopener">${esc(leg.live.label || "Live status")}</a>`;
+  }
   function renderStay() {
     return `<p class="sync">${syncLine()}</p>` + T.cities.map((c) => {
       const has = (p) => !!val(c, p);
@@ -566,12 +570,12 @@
       const empty = !has("stay.hotel");
       return `<section class="city ${empty ? "empty" : ""}">
         <div class="city-head"><h2 class="city-name">${esc(c.name)}</h2><span class="city-dates">${esc(c.dates)}</span></div>
-        ${empty ? `<p class="hint">No booking details yet. Add the hotel, check-in and travel times.</p>` : `
-        <div class="ticket">
-          <div class="leg"><span class="leg-l">In</span><strong>${esc(val(c, "arrival.when"))}</strong><span>${esc(val(c, "arrival.mode"))}. ${esc(val(c, "arrival.where"))}</span>${has("arrival.ref") ? `<span class="ref">${esc(val(c, "arrival.ref"))}</span>` : ""}</div>
-          <div class="leg"><span class="leg-l">Out</span><strong>${esc(val(c, "departure.when"))}</strong><span>${esc(val(c, "departure.mode"))}. ${esc(val(c, "departure.where"))}</span>${has("departure.ref") ? `<span class="ref">${esc(val(c, "departure.ref"))}</span>` : ""}</div>
-        </div>
-        <dl class="facts">
+        ${empty ? `<p class="hint">No hotel details yet. Add the hotel and check-in times.</p>` : ""}
+        ${has("arrival.when") || has("departure.when") ? `<div class="ticket">
+          <div class="leg"><span class="leg-l">In</span><strong>${esc(val(c, "arrival.when"))}</strong><span>${esc(val(c, "arrival.mode"))}. ${esc(val(c, "arrival.where"))}</span>${has("arrival.ref") ? `<span class="ref">${esc(val(c, "arrival.ref"))}</span>` : ""}${liveLink(c.arrival)}</div>
+          <div class="leg"><span class="leg-l">Out</span><strong>${esc(val(c, "departure.when"))}</strong><span>${esc(val(c, "departure.mode"))}. ${esc(val(c, "departure.where"))}</span>${has("departure.ref") ? `<span class="ref">${esc(val(c, "departure.ref"))}</span>` : ""}${liveLink(c.departure)}</div>
+        </div>` : ""}
+        ${empty ? "" : `<dl class="facts">
           <dt>Hotel</dt><dd>${esc(val(c, "stay.hotel"))}</dd>
           <dt>Address</dt><dd>${esc(val(c, "stay.address"))}${c.stay && c.stay.mapsUrl ? ` <a href="${c.stay.mapsUrl}" target="_blank" rel="noopener">Open map</a>` : ""}</dd>
           <dt>Check-in</dt><dd>${esc(val(c, "stay.checkIn"))}</dd>

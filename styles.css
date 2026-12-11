@@ -274,3 +274,4 @@ body.dragging .day:not(.on) .day-m::after { content: ", drop here"; }
 .daymenu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; background: var(--paper); border: 2px solid var(--marigold); border-radius: var(--r-sm); padding: 8px 10px; }
 .daymenu span { font-weight: 700; font-size: 0.9rem; }
 .edit-btns { flex-wrap: wrap; justify-content: flex-end; }
+.live { font-weight: 700; color: var(--indigo); text-decoration: underline; margin-top: 2px; }
