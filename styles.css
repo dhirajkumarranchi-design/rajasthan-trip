@@ -282,3 +282,19 @@ body.locked .tabs, body.locked .editbar { display: none; }
 .link { background: none; border: 0; padding: 4px 0; color: var(--indigo); text-decoration: underline; cursor: pointer; font-weight: 700; }
 .pin-bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 0.85rem; color: var(--muted); margin: 0 2px 12px; }
 .private { border-top: 1.5px dashed var(--line); margin: 12px 0; padding-top: 4px; }
+
+/* Done: strike off stops and days */
+button.bead { padding: 0; cursor: pointer; width: 22px; height: 22px; left: -28px; top: 1px; display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; color: #fff; border: 3px solid var(--wash); }
+.stop.done .bead { background: var(--indigo); }
+.stop.done .card { opacity: 0.62; }
+.stop.done .card-name { text-decoration: line-through; text-decoration-color: var(--marigold); text-decoration-thickness: 2px; }
+.stop.done .time { color: var(--muted); }
+.day.past:not(.on) { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+.day.past .day-l { text-decoration: line-through; text-decoration-color: var(--marigold); text-decoration-thickness: 2px; }
+/* Several hotels in one city */
+.hotel { border-top: 1px solid var(--wash); padding-top: 10px; margin-top: 10px; }
+.hotel h3 { margin: 0; font-size: 1.05rem; color: var(--indigo); }
+.hotel .when { font-size: 0.85rem; color: var(--stone); font-weight: 700; margin: 2px 0 6px; }
+
+.hero-now, .hero-next, .hero-now *, .hero-next * { color: inherit; text-decoration: none; }
+.hero-now .hero-k, .hero-next .hero-k { color: var(--sand); }

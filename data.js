@@ -432,6 +432,24 @@ window.TRIP = {
       id: "jaipur",
       name: "Jaipur",
       dates: "15–18 Dec 2026",
+      hotels: [
+        {
+          name: "Alsisar Haveli", dates: "Tue 15 – Wed 16 Dec 2026",
+          address: "Sansar Chandra Road, Jaipur 302001",
+          mapsUrl: "https://maps.google.com/?q=Alsisar+Haveli+Sansar+Chandra+Road+Jaipur",
+          checkIn: "You arrive about 4 AM on Tue 15 Dec. The room is booked from 14 Dec, so you can go in at once (confirm with the hotel).",
+          checkOut: "Wed 16 Dec, 12 PM. Leave bags at reception and collect them before you move.",
+          notes: "Heritage haveli from 1892, 5 min walk from the Pink City walls."
+        },
+        {
+          name: "Laxmi Palace Heritage Boutique Hotel", dates: "Wed 16 – Fri 18 Dec 2026",
+          address: "D-194/B Jagdish Marg, Bani Park, Jaipur (near Sindhi Camp bus stand)",
+          mapsUrl: "https://maps.google.com/?q=Laxmi+Palace+Heritage+Boutique+Hotel+Bani+Park+Jaipur",
+          checkIn: "Wed 16 Dec, from 2 PM (hotel listing; confirm with the hotel).",
+          checkOut: "Fri 18 Dec, 12 PM. Ask them to keep your bags until you leave for the airport at about 6:30 PM.",
+          notes: "About 10 min by cab from Alsisar Haveli."
+        }
+      ],
       stay: {
         hotel: "Alsisar Haveli, then Laxmi Palace Heritage Boutique Hotel",
         address: "Alsisar Haveli: Sansar Chandra Road, Jaipur 302001. Laxmi Palace: D-194/B Jagdish Marg, Bani Park, Jaipur.",

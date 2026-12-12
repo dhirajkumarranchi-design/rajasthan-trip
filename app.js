@@ -79,6 +79,17 @@
     list.forEach((s) => (s.dur = durOf(st, s)));
     return list.sort((a, b) => a.time.localeCompare(b.time));
   }
+  // Done: you can tick a stop yourself. If you have not, it counts as done once its end time has passed.
+  function endAt(day, s) { return new Date(`${day.date}T${hhmm(mins(s.time) + (s.dur || 30))}:00+05:30`); }
+  function isDone(day, s) {
+    const k = day.id + ":" + s.id;
+    if (k in done) return !!done[k];
+    return Date.now() > endAt(day, s).getTime();
+  }
+  function dayDone(day) {
+    const list = stopsFor(day);
+    return list.length > 0 && list.every((s) => isDone(day, s));
+  }
   // Move a stop to another day. It keeps its place card, time and duration.
   function moveToDay(fromDay, id, toIdx) {
     const toDay = T.days[toIdx];
@@ -352,7 +363,7 @@
       <p class="sync">${syncLine()}</p>
 
       <section class="days" aria-label="Days">
-        ${T.days.map((d, i) => `<button class="day ${i === dayIdx ? "on" : ""}" data-day="${i}"><span class="day-l">${esc(d.label)}</span><span class="day-m">${esc(mixLabel(d))}</span></button>`).join("")}
+        ${T.days.map((d, i) => { const dd = dayDone(d); return `<button class="day ${i === dayIdx ? "on" : ""} ${dd ? "past" : ""}" data-day="${i}"><span class="day-l">${dd ? "✓ " : ""}${esc(d.label)}</span><span class="day-m">${dd ? "Done" : esc(mixLabel(d))}</span></button>`; }).join("")}
       </section>
 
       <p class="mood">${esc(day.mood)}</p>
@@ -369,10 +380,10 @@
       <ol class="rope">
         ${list.map((s) => {
           const pl = P[s.place] || {};
-          const isDone = done[day.id + ":" + s.id];
+          const sDone = isDone(day, s);
           const plain = s.rest || (s.custom && !P[s.place]);
-          return `<li class="stop ${s.rest ? "rest" : ""} ${s.fixed ? "fixed" : ""} ${isDone ? "done" : ""}" data-id="${esc(s.id)}">
-            <span class="bead" aria-hidden="true"></span>
+          return `<li class="stop ${s.rest ? "rest" : ""} ${s.fixed ? "fixed" : ""} ${sDone ? "done" : ""}" data-id="${esc(s.id)}">
+            <button class="bead" data-done="${esc(day.id + ":" + s.id)}" aria-pressed="${sDone}" aria-label="${sDone ? "Done. Tap to mark not done" : "Tap to mark done"}: ${esc(s.name)}">${sDone ? "✓" : ""}</button>
             ${ed ? `<div class="edit-top">
                 ${s.fixed ? "" : `<button class="grip" aria-label="Drag to move ${esc(s.name)}" title="Drag to move">⠿</button>`}
                 <input class="time" type="time" value="${s.time}" data-time="${esc(s.id)}" aria-label="Start time for ${esc(s.name)}" ${s.fixed ? "disabled" : ""}>
@@ -636,6 +647,18 @@
     if (!leg || !leg.live || !/^https:\/\//.test(leg.live.url)) return "";
     return `<a class="live" href="${esc(leg.live.url)}" target="_blank" rel="noopener">${esc(leg.live.label || "Live status")}</a>`;
   }
+  // Cities with more than one hotel list each one, from data.js.
+  function hotelsHtml(c) {
+    return c.hotels.map((h) => `<div class="hotel">
+      <h3>${esc(h.name)}</h3><p class="when">${esc(h.dates)}</p>
+      <dl class="facts">
+        <dt>Address</dt><dd>${esc(h.address)}${h.mapsUrl ? ` <a href="${h.mapsUrl}" target="_blank" rel="noopener">Open map</a>` : ""}</dd>
+        <dt>Check-in</dt><dd>${esc(h.checkIn)}</dd>
+        <dt>Check-out</dt><dd>${esc(h.checkOut)}</dd>
+        ${h.phone ? `<dt>Phone</dt><dd><a href="tel:${esc(h.phone)}">${esc(h.phone)}</a></dd>` : ""}
+        ${h.notes ? `<dt>Notes</dt><dd>${esc(h.notes)}</dd>` : ""}
+      </dl></div>`).join("");
+  }
   function renderStay() {
     return `<p class="sync">${syncLine()}</p>` + renderPinPanel() + T.cities.map((c) => {
       const has = (p) => !!val(c, p);
@@ -646,7 +669,7 @@
             <div class="actions"><button class="primary" type="submit">Save for everyone</button><button class="ghost" type="button" id="cancelStay">Cancel</button></div>
           </form></section>`;
       }
-      const empty = !has("stay.hotel");
+      const empty = !c.hotels && !has("stay.hotel");
       return `<section class="city ${empty ? "empty" : ""}">
         <div class="city-head"><h2 class="city-name">${esc(c.name)}</h2><span class="city-dates">${esc(c.dates)}</span></div>
         ${empty ? `<p class="hint">No hotel details yet. Add the hotel and check-in times.</p>` : ""}
@@ -654,14 +677,14 @@
           <div class="leg"><span class="leg-l">In</span><strong>${esc(val(c, "arrival.when"))}</strong><span>${esc(val(c, "arrival.mode"))}. ${esc(val(c, "arrival.where"))}</span>${liveLink(c.arrival)}</div>
           <div class="leg"><span class="leg-l">Out</span><strong>${esc(val(c, "departure.when"))}</strong><span>${esc(val(c, "departure.mode"))}. ${esc(val(c, "departure.where"))}</span>${liveLink(c.departure)}</div>
         </div>` : ""}
-        ${empty ? "" : `<dl class="facts">
+        ${empty ? "" : `${c.hotels ? hotelsHtml(c) : `<dl class="facts">
           <dt>Hotel</dt><dd>${esc(val(c, "stay.hotel"))}</dd>
           <dt>Address</dt><dd>${esc(val(c, "stay.address"))}${c.stay && c.stay.mapsUrl ? ` <a href="${c.stay.mapsUrl}" target="_blank" rel="noopener">Open map</a>` : ""}</dd>
           <dt>Check-in</dt><dd>${esc(val(c, "stay.checkIn"))}</dd>
           <dt>Check-out</dt><dd>${esc(val(c, "stay.checkOut"))}</dd>
           ${has("stay.phone") ? `<dt>Phone</dt><dd><a href="tel:${esc(val(c, "stay.phone"))}">${esc(val(c, "stay.phone"))}</a></dd>` : ""}
           ${has("stay.notes") ? `<dt>Nearby</dt><dd>${esc(val(c, "stay.notes"))}</dd>` : ""}
-        </dl>
+        </dl>`}
         ${c.tips ? `<ul class="tips">${c.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
         ${c.guide ? `<h3 class="guide-h">What to eat in ${esc(c.name)}</h3>
           <ul class="picks eat">${c.guide.eat.map(([w, where]) => `<li><strong>${esc(w)}</strong><span class="where">${esc(where)}</span></li>`).join("")}</ul>
@@ -806,6 +829,17 @@
     if (b.dataset.tab) { tab = b.dataset.tab; editingCity = null; render(); window.scrollTo(0, 0); return; }
     if (b.dataset.day) { dayIdx = +b.dataset.day; render(); return; }
     if (Date.now() - justDragged < 400) return;
+    if (b.dataset.done) {
+      const k = b.dataset.done;
+      const [did, sid] = k.split(":");
+      const d = T.days.find((x) => x.id === did);
+      const s = d && stopsFor(d).find((x) => x.id === sid);
+      if (!s) return;
+      done[k] = !isDone(d, s);
+      save(LS.done, done); render();
+      toast(done[k] ? "Marked as done." : "Marked as not done.");
+      return;
+    }
     if (b.dataset.open && !draft) { if (!("plain" in b.dataset)) openSheet(b.dataset.open); return; }
     if (b.id === "closeSheet") { closeSheet(); return; }
 
